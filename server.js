@@ -1,7 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const qrcode = require("qrcode-terminal");
+const QRCode = require("qrcode");
 const { Client, LocalAuth } = require("whatsapp-web.js");
 
 const app = express();
@@ -18,8 +18,9 @@ const sbHeaders = {
   Authorization: `Bearer ${SUPABASE_KEY}`,
 };
 
-let latestQr = null;
+let latestQrDataUrl = null;
 let isReady = false;
+let accountInfo = { phone: "", label: "", account_type: "personal", avatar_url: null };
 
 const client = new Client({
   authStrategy: new LocalAuth({ clientId: "asf-wa-session" }),
@@ -29,85 +30,86 @@ const client = new Client({
   },
 });
 
-client.on("qr", (qr) => {
-  latestQr = qr;
+client.on("qr", async (qr) => {
   isReady = false;
-  console.log("امسح الباركود من واتساب (الأجهزة المرتبطة ← ربط جهاز):");
-  qrcode.generate(qr, { small: true });
+  latestQrDataUrl = await QRCode.toDataURL(qr);
+  console.log("QR جاهز — افتح الواجهة وامسحه من واتساب جوالك.");
 });
 
 async function syncToSupabase() {
+  const info = client.info;
+  if (!info || !info.wid) return;
+
+  const phone = `+${info.wid.user}`;
+  const accountType = info.platform === "smb" ? "business" : "personal";
+  const label = accountType === "business" ? "واتساب الأعمال" : "واتساب العادي";
+
+  let avatarUrl = null;
   try {
-    const info = client.info;
-    const phone = info?.wid?.user ? `+${info.wid.user}` : "";
-    const accountType = info?.platform === "smb" ? "business" : "personal";
-    const label = accountType === "business" ? "واتساب الأعمال" : "واتساب العادي";
+    avatarUrl = await client.getProfilePicUrl(info.wid._serialized);
+  } catch (_) {}
 
-    let avatarUrl = null;
-    try {
-      avatarUrl = await client.getProfilePicUrl(info.wid._serialized);
-    } catch (_) {}
+  accountInfo = { phone, label, account_type: accountType, avatar_url: avatarUrl };
 
-    // 1) تحديث حسابك الحقيقي في wa_accounts
-    await fetch(`${SUPABASE_URL}/rest/v1/wa_accounts?account_type=eq.${accountType}`, {
-      method: "PATCH",
-      headers: { ...sbHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify({
-        label,
-        phone,
-        avatar_url: avatarUrl,
-        updated_at: new Date().toISOString(),
-      }),
+  await fetch(`${SUPABASE_URL}/rest/v1/wa_accounts?account_type=eq.${accountType}`, {
+    method: "PATCH",
+    headers: { ...sbHeaders, Prefer: "return=minimal" },
+    body: JSON.stringify({
+      label,
+      phone,
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  const contacts = await client.getContacts();
+  const rows = contacts
+    .filter((c) => c.isUser && c.number && !c.isMe)
+    .slice(0, 500)
+    .map((c) => ({
+      name: c.name || c.pushname || c.number,
+      phone: c.number.replace(/\D/g, ""),
+      avatar_url: null,
+    }));
+
+  if (rows.length) {
+    await fetch(`${SUPABASE_URL}/rest/v1/wa_contacts?on_conflict=phone`, {
+      method: "POST",
+      headers: {
+        ...sbHeaders,
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify(rows),
     });
-
-    // 2) سحب جهات الاتصال وحفظها في wa_contacts
-    const contacts = await client.getContacts();
-    const rows = contacts
-      .filter((c) => c.isUser && c.number && !c.isMe)
-      .slice(0, 500)
-      .map((c) => ({
-        name: c.name || c.pushname || c.number,
-        phone: c.number.replace(/\D/g, ""),
-        avatar_url: null,
-      }));
-
-    if (rows.length) {
-      await fetch(`${SUPABASE_URL}/rest/v1/wa_contacts?on_conflict=phone`, {
-        method: "POST",
-        headers: {
-          ...sbHeaders,
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        },
-        body: JSON.stringify(rows),
-      });
-    }
-
-    console.log(`تمت المزامنة: ${phone} (${label}) | جهات الاتصال: ${rows.length}`);
-  } catch (err) {
-    console.error("خطأ في المزامنة مع Supabase:", err.message);
   }
 }
 
 client.on("ready", async () => {
   isReady = true;
-  latestQr = null;
-  console.log("واتساب متصل وجاهز!");
+  latestQrDataUrl = null;
   await syncToSupabase();
+  console.log("تم الربط والمزامنة مع Supabase:", accountInfo.phone);
 });
 
-// حالة الاتصال لعرضها في الواجهة
+client.on("disconnected", () => {
+  isReady = false;
+  latestQrDataUrl = null;
+});
+
 app.get("/status", (req, res) => {
-  res.json({ ready: isReady, qr: latestQr });
+  res.json({ ready: isReady, qrDataUrl: latestQrDataUrl, account: accountInfo });
 });
 
-// إعادة مزامنة فورية
 app.post("/sync", async (req, res) => {
   if (!isReady) return res.status(400).json({ error: "واتساب غير متصل بعد" });
-  await syncToSupabase();
-  res.json({ ok: true });
+  try {
+    await syncToSupabase();
+    res.json({ ok: true, account: accountInfo });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
-// إرسال الرسالة للمحددين
 app.post("/send", async (req, res) => {
   if (!isReady) return res.status(400).json({ error: "واتساب غير متصل بعد" });
 
@@ -123,10 +125,21 @@ app.post("/send", async (req, res) => {
     try {
       await client.sendMessage(chatId, message);
       results.push({ phone: digits, ok: true });
-    } catch (err) {
-      results.push({ phone: digits, ok: false, error: err.message });
+    } catch (e) {
+      results.push({ phone: digits, ok: false, error: e.message });
     }
   }
+
+  await fetch(`${SUPABASE_URL}/rest/v1/wa_campaigns`, {
+    method: "POST",
+    headers: { ...sbHeaders, Prefer: "return=minimal" },
+    body: JSON.stringify({
+      sender_phone: accountInfo.phone,
+      wa_account_type: accountInfo.account_type,
+      message_text: message,
+      recipients,
+    }),
+  });
 
   res.json({ results });
 });
@@ -134,5 +147,5 @@ app.post("/send", async (req, res) => {
 client.initialize();
 
 app.listen(PORT, () => {
-  console.log(`السيرفر شغال على http://localhost:${PORT}`);
+  console.log(`السيرفر يعمل على http://localhost:${PORT}`);
 });
