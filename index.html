@@ -31,11 +31,7 @@
       margin-bottom: 12px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
-    .profile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .profile { display: flex; align-items: center; gap: 12px; }
     .avatar {
       width: 50px; height: 50px; border-radius: 50%;
       background: var(--primary); color: #fff;
@@ -49,72 +45,55 @@
       font-weight: 600;
     }
     .btn-sm {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--navy);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .btn-sm.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    textarea, input[type="text"] {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-size: 14px; outline: none; font-family: inherit;
     }
-    textarea {
-      width: 100%; min-height: 96px; border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; font-size: 15px; resize: vertical;
-      outline: none; font-family: inherit;
-    }
-    textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 96px; resize: vertical; font-size: 15px; }
+    textarea:focus, input[type="text"]:focus { border-color: var(--primary); }
     .toolbar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
     }
-    .select-all {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 700; color: var(--primary); cursor: pointer;
-    }
+    .select-all { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary); cursor: pointer; }
     .contact {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px; border-radius: 14px; border: 1px solid var(--border);
-      margin-bottom: 8px; background: #fff; cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      display: flex; align-items: center; gap: 12px; padding: 10px;
+      border-radius: 14px; border: 1px solid var(--border); margin-bottom: 8px;
+      background: #fff; cursor: pointer;
     }
     .contact.selected { border-color: var(--accent); background: #f0fdf4; }
     .contact .avatar { width: 42px; height: 42px; font-size: 14px; background: var(--navy); }
     .contact .info { flex: 1; min-width: 0; }
-    .contact .name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .contact .name { font-weight: 700; font-size: 14px; }
     .contact .num { color: var(--muted); font-size: 12px; direction: ltr; text-align: right; }
     input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
-    .empty {
-      text-align: center; color: var(--muted); font-size: 14px; padding: 20px 10px;
-    }
+    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px 10px; }
     .footer {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     }
     .send-btn {
       width: 100%; max-width: 540px; margin: 0 auto; display: block;
       background: var(--primary); color: #fff; border: 0; border-radius: 14px;
       padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
     }
-    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-      display: grid; place-items: center; padding: 16px; z-index: 50;
+      display: none; place-items: center; padding: 16px; z-index: 50;
     }
     .modal {
-      background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 380px;
-      text-align: center;
+      background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 400px;
     }
+    .field { margin-bottom: 10px; text-align: right; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
     .choice-btn {
-      width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; font-size: 15px; font-weight: 700; margin-top: 10px; cursor: pointer;
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; font-size: 14px; font-weight: 700; margin-top: 8px; cursor: pointer;
     }
     .choice-btn.primary { background: var(--primary); color: #fff; border: 0; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; font-weight: 600; }
@@ -125,21 +104,30 @@
 <body>
   <div id="accountModal" class="modal-backdrop">
     <div class="modal">
-      <h3 style="margin:0 0 6px;">اختر حساب واتساب</h3>
-      <p style="margin:0;color:#64748b;font-size:14px;">أي حساب واتساب تبي ترسل منه؟</p>
-      <button class="choice-btn primary" onclick="selectAccount('personal', '+966500000000', 'عزوز')">واتساب العادي</button>
-      <button class="choice-btn" onclick="selectAccount('business', '+966550000000', 'ASF الأعمال')">واتساب الأعمال</button>
+      <h3 style="margin:0 0 6px;">إعداد حساب واتساب</h3>
+      <p style="margin:0 0 12px;color:#64748b;font-size:13px;">اختر الحساب وأدخل رقمك الحقيقي ورابط صورتك ليُحفظ في Supabase.</p>
+      <div id="accountChoices"></div>
+      <div class="field" style="margin-top:12px;">
+        <label>رقمك الحقيقي (مثال: +966501234567)</label>
+        <input type="text" id="editPhone" placeholder="+9665..." dir="ltr" />
+      </div>
+      <div class="field">
+        <label>رابط الأفاتار (اختياري)</label>
+        <input type="text" id="editAvatar" placeholder="https://..." dir="ltr" />
+      </div>
+      <button class="choice-btn primary" onclick="saveAccount()">حفظ واعتماد الحساب</button>
+      <button class="choice-btn" onclick="closeModal()">إغلاق</button>
     </div>
   </div>
 
   <div class="app">
     <div class="card profile">
-      <div class="avatar" id="myAvatar">ع</div>
+      <div class="avatar" id="myAvatar">؟</div>
       <div style="flex:1; min-width:0;">
-        <div class="phone" id="myPhone">+966500000000</div>
-        <span class="badge" id="myType">واتساب العادي</span>
+        <div class="phone" id="myPhone">لم يُضف رقم بعد</div>
+        <span class="badge" id="myType">اختر الحساب</span>
       </div>
-      <button class="btn-sm" onclick="document.getElementById('accountModal').style.display='grid'">تبديل</button>
+      <button class="btn-sm" onclick="openModal()">تعديل / تبديل</button>
     </div>
 
     <div class="card">
@@ -160,7 +148,7 @@
         </div>
       </div>
       <div id="contactsList">
-        <div class="empty">جاري تحميل جهات الاتصال...</div>
+        <div class="empty">جاري التحميل...</div>
       </div>
     </div>
 
@@ -182,7 +170,8 @@
       "Authorization": `Bearer ${SUPABASE_KEY}`
     };
 
-    let currentAccount = { type: "personal", phone: "+966500000000", name: "عزوز" };
+    let accounts = [];
+    let currentAccount = { account_type: "personal", label: "واتساب العادي", phone: "", avatar_url: "" };
     let contacts = [];
     const selectedIds = new Set();
 
@@ -192,22 +181,90 @@
       el.className = `status ${type}`;
     }
 
-    function selectAccount(type, phone, name) {
-      currentAccount = { type, phone, name };
-      document.getElementById("myPhone").textContent = phone;
-      document.getElementById("myAvatar").textContent = name.slice(0, 1);
-      document.getElementById("myType").textContent = type === "business" ? "واتساب الأعمال" : "واتساب العادي";
+    function renderProfile() {
+      document.getElementById("myPhone").textContent = currentAccount.phone || "لم يُضف رقم بعد";
+      document.getElementById("myType").textContent = currentAccount.label || "حساب واتساب";
+      const avatarEl = document.getElementById("myAvatar");
+      if (currentAccount.avatar_url) {
+        avatarEl.outerHTML = `<img class="avatar" id="myAvatar" src="${currentAccount.avatar_url}" alt="avatar" />`;
+      } else {
+        const ch = (currentAccount.label || "و").slice(0, 1);
+        avatarEl.outerHTML = `<div class="avatar" id="myAvatar">${ch}</div>`;
+      }
+    }
+
+    function openModal() {
+      const choices = document.getElementById("accountChoices");
+      choices.innerHTML = accounts.map(a => `
+        <button class="choice-btn ${a.account_type === currentAccount.account_type ? "primary" : ""}" onclick="pickAccount('${a.account_type}')">
+          ${a.label} (${a.phone || "بدون رقم"})
+        </button>
+      `).join("");
+      document.getElementById("editPhone").value = currentAccount.phone || "";
+      document.getElementById("editAvatar").value = currentAccount.avatar_url || "";
+      document.getElementById("accountModal").style.display = "grid";
+    }
+
+    function closeModal() {
       document.getElementById("accountModal").style.display = "none";
+    }
+
+    function pickAccount(type) {
+      const found = accounts.find(a => a.account_type === type);
+      if (!found) return;
+      currentAccount = { ...found };
+      localStorage.setItem("wa_active_type", type);
+      renderProfile();
+      openModal();
+    }
+
+    async function saveAccount() {
+      const phone = document.getElementById("editPhone").value.trim();
+      const avatar_url = document.getElementById("editAvatar").value.trim() || null;
+      if (!phone) return alert("اكتب رقمك الحقيقي أولاً");
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/wa_accounts?account_type=eq.${currentAccount.account_type}`, {
+          method: "PATCH",
+          headers: { ...headers, "Prefer": "return=representation" },
+          body: JSON.stringify({ phone, avatar_url, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error("تعذر حفظ الحساب في Supabase");
+        const updated = await res.json();
+        if (updated[0]) currentAccount = updated[0];
+        localStorage.setItem("wa_active_type", currentAccount.account_type);
+        await loadAccounts();
+        renderProfile();
+        closeModal();
+        setStatus("تم حفظ رقمك وصورتك بنجاح", "ok");
+      } catch (e) {
+        setStatus(e.message, "err");
+      }
+    }
+
+    async function loadAccounts() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/wa_accounts?select=*`, { headers });
+        if (!res.ok) throw new Error("أنشئ جدول wa_accounts أولاً");
+        accounts = await res.json();
+        const savedType = localStorage.getItem("wa_active_type");
+        currentAccount = accounts.find(a => a.account_type === savedType) || accounts[0] || currentAccount;
+        renderProfile();
+        if (!currentAccount.phone) openModal();
+      } catch (e) {
+        setStatus(e.message, "err");
+        openModal();
+      }
     }
 
     async function loadContacts() {
       try {
         const res = await fetch(`${SUPABASE_URL}/wa_contacts?select=*&order=created_at.desc`, { headers });
-        if (!res.ok) throw new Error("تعذر جلب الجدول wa_contacts");
+        if (!res.ok) throw new Error("تعذر جلب wa_contacts");
         contacts = await res.json();
         renderContacts();
       } catch (e) {
-        document.getElementById("contactsList").innerHTML = `<div class="empty">تعذر تحميل جهات الاتصال من Supabase</div>`;
+        document.getElementById("contactsList").innerHTML = `<div class="empty">تعذر تحميل جهات الاتصال</div>`;
         setStatus(e.message, "err");
       }
     }
@@ -215,7 +272,7 @@
     function renderContacts() {
       const container = document.getElementById("contactsList");
       if (!contacts.length) {
-        container.innerHTML = `<div class="empty">لا توجد جهات اتصال حالياً — اضغط «استيراد CSV» لإضافتها</div>`;
+        container.innerHTML = `<div class="empty">لا توجد جهات اتصال — اضغط «استيراد CSV»</div>`;
         document.getElementById("selectedCount").textContent = "0 محدد";
         document.getElementById("selectAll").checked = false;
         return;
@@ -227,7 +284,6 @@
         const avatarHtml = c.avatar_url
           ? `<img class="avatar" src="${c.avatar_url}" alt="${c.name}" />`
           : `<div class="avatar">${initial}</div>`;
-
         return `
           <div class="contact ${checked ? "selected" : ""}" onclick="toggleContact('${c.id}')">
             ${avatarHtml}
@@ -259,12 +315,10 @@
     async function importCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       try {
         const text = await file.text();
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const rows = [];
-
         for (let i = 0; i < lines.length; i++) {
           const parts = lines[i].split(",").map(p => p.trim().replace(/^"|"$/g, ""));
           if (parts.length < 2) continue;
@@ -274,21 +328,14 @@
           if (!phone) continue;
           rows.push({ name, phone });
         }
-
-        if (!rows.length) {
-          setStatus("ملف CSV لا يحتوي على بيانات صالحة", "err");
-          return;
-        }
-
-        setStatus(`جاري رفع ${rows.length} جهة اتصال...`);
+        if (!rows.length) return setStatus("ملف CSV فارغ أو غير صالح", "err");
         const res = await fetch(`${SUPABASE_URL}/wa_contacts?on_conflict=phone`, {
           method: "POST",
           headers: { ...headers, "Prefer": "resolution=merge-duplicates,return=minimal" },
           body: JSON.stringify(rows)
         });
-
-        if (!res.ok) throw new Error("فشل رفع CSV إلى Supabase");
-        setStatus(`تم استيراد ${rows.length} جهة اتصال بنجاح`, "ok");
+        if (!res.ok) throw new Error("فشل رفع CSV");
+        setStatus(`تم استيراد ${rows.length} جهة اتصال`, "ok");
         await loadContacts();
       } catch (e) {
         setStatus(e.message, "err");
@@ -300,50 +347,30 @@
     async function sendMessages() {
       const text = document.getElementById("messageInput").value.trim();
       const targets = contacts.filter(c => selectedIds.has(c.id));
-      const btn = document.getElementById("sendBtn");
-
-      if (!text) return alert("اكتب الرسالة أولاً في خانة (ضع الرسالة)");
+      if (!text) return alert("اكتب الرسالة أولاً");
       if (!targets.length) return alert("حدد شخصاً واحداً على الأقل");
 
-      btn.disabled = true;
-      setStatus("جاري الإرسال عبر واتساب...");
-
+      setStatus("جاري الإرسال...");
       try {
-        // حفظ سجل الحملة
-        await fetch(`${SUPABASE_URL}/wa_campaigns`, {
-          method: "POST",
-          headers: { ...headers, "Prefer": "return=minimal" },
-          body: JSON.stringify({
-            sender_phone: currentAccount.phone,
-            wa_account_type: currentAccount.type,
-            message_text: text,
-            recipients: targets
-          })
-        });
-
-        // الإرسال الفعلي عبر Edge Function
         const res = await fetch(FUNCTIONS_URL, {
           method: "POST",
           headers,
           body: JSON.stringify({
-            accountType: currentAccount.type,
+            accountType: currentAccount.account_type,
             message: text,
             recipients: targets
           })
         });
-
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "فشل الإرسال");
-
-        const okCount = data.results.filter(r => r.ok).length;
-        setStatus(`تم الإرسال إلى ${okCount} من ${targets.length}`, okCount > 0 ? "ok" : "err");
+        if (!res.ok) throw new Error(data.error || "تحقق من نشر Edge Function و Secrets");
+        const okCount = (data.results || []).filter(r => r.ok).length;
+        setStatus(`تم الإرسال إلى ${okCount} من ${targets.length}`, okCount ? "ok" : "err");
       } catch (e) {
         setStatus(`خطأ: ${e.message}`, "err");
-      } finally {
-        btn.disabled = false;
       }
     }
 
+    loadAccounts();
     loadContacts();
   </script>
 </body>
