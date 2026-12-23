@@ -133,13 +133,32 @@ function name(t){
 let start=null,playing=false,fem=false,rec=null,chunks=[],video=null,downloads=null;
 const $=id=>document.getElementById(id),rc=document.createElement('canvas');rc.width=600;rc.height=1050;const rg=rc.getContext('2d');
 (async()=>{try{downloads=await window.claude?.use('downloads')}catch(e){}})();
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
 function record(){
   video=null;chunks=[];if(!window.MediaRecorder||!rc.captureStream){$('save').textContent='جهازك ما يدعم حفظ الفيديو';return}
-  const type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  try{const r=new MediaRecorder(rc.captureStream(30),{mimeType:type,videoBitsPerSecond:5e6});rec=r;
-    r.ondataavailable=e=>{if(rec===r&&e.data.size)chunks.push(e.data)};
-    r.onstop=()=>{if(rec!==r)return;video=new Blob(chunks,{type});$('save').disabled=false;$('save').textContent='حفظ الفيديو'};
-    r.start(500);$('save').textContent='جاري تجهيز الفيديو…'}catch(e){$('save').textContent='تعذر تسجيل الفيديو'}
+  const type=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  try{
+    const opts=type?{mimeType:type,videoBitsPerSecond:5e6}:undefined;
+    const r=new MediaRecorder(rc.captureStream(30),opts);rec=r;
+    r.ondataavailable=e=>{if(rec===r&&e.data&&e.data.size)chunks.push(e.data)};
+    r.onstop=()=>{
+      if(rec!==r)return;
+      const outType=r.mimeType||type||'video/webm';
+      video=new Blob(chunks,{type:outType});
+      $('save').disabled=!video.size;
+      $('save').textContent=video.size?'حفظ الفيديو':'تعذر تسجيل الفيديو';
+    };
+    r.start(500);$('save').textContent='جاري تجهيز الفيديو…';
+  }catch(e){$('save').textContent='تعذر تسجيل الفيديو'}
 }
 function play(female){
   const n=$('name').value.trim();if(!n){$('name').focus();return}
@@ -148,8 +167,18 @@ function play(female){
 }
 $('m').onclick=()=>play(false);$('f').onclick=()=>play(true);
 $('new').onclick=()=>{playing=false;const old=rec;rec=null;if(old&&old.state!=='inactive')old.stop();$('menu').hidden=false;$('bar').hidden=true;g.clearRect(0,0,W,H)};
-$('save').onclick=async()=>{if(!video)return;if(!downloads){$('save').textContent='الحفظ غير متاح هنا';return}
-  try{await downloads.save({filename:'flowers.'+(video.type.includes('mp4')?'mp4':'webm'),data:video})}catch(e){$('save').textContent='ما انحفظ، اضغط مرة ثانية'}};
+$('save').onclick=async()=>{
+  if(!video)return;
+  const ext=video.type.includes('mp4')?'mp4':'webm';
+  const filename=`flowers.${ext}`;
+  try{
+    if(downloads?.save){await downloads.save({filename,data:video})}
+    else{downloadBlob(video,filename)}
+  }catch(e){
+    try{downloadBlob(video,filename)}
+    catch(_){$('save').textContent='ما انحفظ، اضغط مرة ثانية'}
+  }
+};
 function frame(now){
   requestAnimationFrame(frame);if(!playing)return;
   if(start===null)start=now;
