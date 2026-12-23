@@ -494,6 +494,7 @@
 
                 const statsGrid = document.getElementById("statsGrid");
                 statsGrid.innerHTML = "";
+                addStatBox(statsGrid, "يتابع", data.following !== undefined ? formatNumber(data.following) : "");
                 addStatBox(statsGrid, "المتابعين", formatNumber(data.followers));
                 addStatBox(statsGrid, "إجمالي اللايكات", formatNumber(data.likes));
                 addStatBox(statsGrid, "عدد المقاطع", formatNumber(data.videos));
