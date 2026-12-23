@@ -218,15 +218,19 @@
             border: 1px solid var(--border-color);
         }
 
+        .stat-box.full {
+            grid-column: span 2;
+        }
+
         .stat-value {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 800;
             color: #2dd4bf;
             direction: ltr;
         }
 
         .stat-value.muted {
-            font-size: 15px;
+            font-size: 14px;
             color: var(--text-muted);
             direction: rtl;
         }
@@ -279,7 +283,7 @@
 
         <div class="loader" id="loader">
             <div class="spinner"></div>
-            <p style="color: var(--text-muted); font-size: 14px;">جاري جلب البيانات الحقيقية...</p>
+            <p style="color: var(--text-muted); font-size: 14px;">جاري جلب البيانات...</p>
         </div>
 
         <div class="result-card" id="resultCard">
@@ -301,15 +305,23 @@
                     <div class="stat-label">إجمالي اللايكات</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-value" id="viewsCount">0</div>
-                    <div class="stat-label">مشاهدات المقاطع</div>
-                </div>
-                <div class="stat-box">
                     <div class="stat-value" id="videosCount">0</div>
                     <div class="stat-label">عدد المقاطع</div>
                 </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="regionValue">غير متاح</div>
+                    <div class="stat-label">البلد</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="nickChangedValue">غير متاح</div>
+                    <div class="stat-label">آخر تغيير للاسم</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="userChangedValue">غير متاح</div>
+                    <div class="stat-label">آخر تغيير لليوزر</div>
+                </div>
             </div>
-            <p class="note" id="viewsNote"></p>
+            <p class="note">البلد وتواريخ تغيير الاسم/اليوزر تظهر فقط إذا كانت متاحة في استجابة الحساب العامة.</p>
         </div>
     </div>
 
@@ -321,6 +333,19 @@
             if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
             if (num >= 1000) return (num / 1000).toFixed(1) + "K";
             return Number(num || 0).toLocaleString("en-US");
+        }
+
+        function setField(id, val, isDateOrCode = false) {
+            const el = document.getElementById(id);
+            if (val && String(val).trim()) {
+                el.textContent = String(val).trim();
+                el.classList.remove("muted");
+                el.style.direction = isDateOrCode ? "ltr" : "rtl";
+            } else {
+                el.textContent = "غير متاح";
+                el.classList.add("muted");
+                el.style.direction = "rtl";
+            }
         }
 
         function showError(msg) {
@@ -385,21 +410,9 @@
                 document.getElementById("likesCount").textContent = formatNumber(data.likes);
                 document.getElementById("videosCount").textContent = formatNumber(data.videos);
 
-                const viewsEl = document.getElementById("viewsCount");
-                const viewsNote = document.getElementById("viewsNote");
-                const hasViews = Number(data.sampledVideosCount || 0) > 0;
-
-                if (hasViews) {
-                    viewsEl.classList.remove("muted");
-                    viewsEl.textContent = formatNumber(data.sampledViews);
-                    viewsNote.textContent = data.isExactTotalViews
-                        ? `مجموع مشاهدات جميع المقاطع (${data.sampledVideosCount}).`
-                        : `مجموع مشاهدات أحدث ${data.sampledVideosCount} مقاطع.`;
-                } else {
-                    viewsEl.classList.add("muted");
-                    viewsEl.textContent = "غير متاح";
-                    viewsNote.textContent = "الوضع المباشر بدون API يجلب بيانات الحساب فقط ولا يجمع مشاهدات المقاطع.";
-                }
+                setField("regionValue", data.region, true);
+                setField("nickChangedValue", data.nicknameChangedAt, true);
+                setField("userChangedValue", data.usernameChangedAt, true);
 
                 resultCard.style.display = "block";
             } catch {
