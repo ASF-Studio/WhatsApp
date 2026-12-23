@@ -33,7 +33,6 @@ const lin=(c,x0,y0,x1,y1,s)=>{const G=c.createLinearGradient(x0,y0,x1,y1);s.forE
 function poly(p,f){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill()}
 function glow(x,y,r,c,a){if(a<=0)return;const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(${c},${a})`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}
 
-/* rose petals, pre-rendered in three layers */
 function petal(c,a,len,wid,d,l,h){
   c.save();c.rotate(a);
   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-wid,-len*.25,-wid*1.05,-len*.95,-wid*.3,-len);c.quadraticCurveTo(0,-len*.9,wid*.3,-len);c.bezierCurveTo(wid*1.05,-len*.95,wid,-len*.25,0,0);
@@ -49,7 +48,6 @@ const roses=[['#030a35','#1436a8','#5585ee'],['#021c3f','#0a5aa8','#55b4ee'],['#
   layer(c=>{for(let i=0;i<5;i++)petal(c,i*TAU/5+.5,68,48,d,l,h)}),
   layer(c=>{for(let i=0;i<11;i++)petal(c,i*2.4,46-i*3.2,32-i*2,d,i%2?l:d,h)})
 ]);
-/* x, y, size, colour, tilt */
 const fl=[[200,262,48,0],[143,287,44,1],[258,285,45,2],[102,335,40,2],[298,333,41,1],[172,336,50,2],[232,338,49,1],[130,387,43,0],[270,387,43,0],[201,398,52,0]];
 function rose([x,y,r,v],i,t){
   const k=seg(t,8.2+i*.28,11.2+i*.28);if(!seg(t,8+i*.2,8.4+i*.2))return;
@@ -168,13 +166,22 @@ function play(female){
 $('m').onclick=()=>play(false);$('f').onclick=()=>play(true);
 $('new').onclick=()=>{playing=false;const old=rec;rec=null;if(old&&old.state!=='inactive')old.stop();$('menu').hidden=false;$('bar').hidden=true;g.clearRect(0,0,W,H)};
 $('save').onclick=async()=>{
-  if(!video)return;
-  const ext=video.type.includes('mp4')?'mp4':'webm';
+  if(!video||!video.size)return;
+  const isMp4=video.type.includes('mp4');
+  const ext=isMp4?'mp4':'webm';
   const filename=`flowers.${ext}`;
   try{
-    if(downloads?.save){await downloads.save({filename,data:video})}
-    else{downloadBlob(video,filename)}
+    if(downloads?.save){await downloads.save({filename,data:video});return}
+    if(isMp4&&navigator.canShare&&navigator.share){
+      const file=new File([video],filename,{type:'video/mp4'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'باقة ورد باسمك'});
+        return;
+      }
+    }
+    downloadBlob(video,filename);
   }catch(e){
+    if(e?.name==='AbortError')return;
     try{downloadBlob(video,filename)}
     catch(_){$('save').textContent='ما انحفظ، اضغط مرة ثانية'}
   }
