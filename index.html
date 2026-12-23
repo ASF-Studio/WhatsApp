@@ -33,17 +33,17 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 16px;
+            padding: 20px 16px 40px;
         }
 
         .container {
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
         }
 
         header {
             text-align: center;
-            margin: 10px 0 24px;
+            margin: 10px 0 22px;
         }
 
         .badge {
@@ -58,29 +58,20 @@
             border: 1px solid rgba(45, 212, 191, 0.35);
         }
 
-        h1 {
-            font-size: 24px;
-            font-weight: 800;
-        }
+        h1 { font-size: 24px; font-weight: 800; }
 
         .search-card {
             background: var(--card-bg);
             padding: 16px;
             border-radius: 18px;
             border: 1px solid var(--border-color);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
         }
 
-        .input-group {
-            display: flex;
-            gap: 8px;
-        }
+        .input-group { display: flex; gap: 8px; }
 
-        .input-wrapper {
-            flex: 1;
-            position: relative;
-        }
+        .input-wrapper { flex: 1; position: relative; }
 
         .input-wrapper span {
             position: absolute;
@@ -102,18 +93,15 @@
             outline: none;
             text-align: left;
             direction: ltr;
-            transition: border-color 0.2s;
         }
 
-        input:focus {
-            border-color: #2dd4bf;
-        }
+        input:focus { border-color: #2dd4bf; }
 
         button {
             background: var(--accent);
             color: #fff;
             border: none;
-            padding: 0 22px;
+            padding: 0 20px;
             border-radius: 12px;
             font-size: 15px;
             font-weight: 700;
@@ -121,13 +109,9 @@
             transition: background 0.2s, transform 0.1s;
         }
 
-        button:active {
-            transform: scale(0.96);
-        }
-
-        button:hover {
-            background: var(--accent-hover);
-        }
+        button:active { transform: scale(0.96); }
+        button:hover { background: var(--accent-hover); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .loader {
             display: none;
@@ -145,24 +129,41 @@
             margin: 0 auto 12px;
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .result-card {
             display: none;
             background: var(--card-bg);
             border-radius: 20px;
             border: 1px solid var(--border-color);
-            padding: 24px 18px;
+            padding: 22px 18px;
             text-align: center;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
-            animation: slideUp 0.35s ease;
+            animation: slideUp 0.3s ease;
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .refresh-btn {
+            background: rgba(45, 212, 191, 0.12);
+            color: #2dd4bf;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
         .avatar {
@@ -185,10 +186,7 @@
             gap: 6px;
         }
 
-        .verified-icon {
-            color: #38bdf8;
-            font-size: 16px;
-        }
+        .verified-icon { color: #38bdf8; font-size: 16px; }
 
         .username-tag {
             color: var(--text-muted);
@@ -218,27 +216,75 @@
             border: 1px solid var(--border-color);
         }
 
-        .stat-box.full {
-            grid-column: span 2;
-        }
-
         .stat-value {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 800;
             color: #2dd4bf;
             direction: ltr;
-        }
-
-        .stat-value.muted {
-            font-size: 14px;
-            color: var(--text-muted);
-            direction: rtl;
         }
 
         .stat-label {
             font-size: 12px;
             color: var(--text-muted);
             margin-top: 4px;
+        }
+
+        .section-block {
+            display: none;
+            margin-top: 22px;
+            text-align: right;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #f8fafc;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .media-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .media-card video,
+        .media-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .media-actions {
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .media-actions a {
+            flex: 1;
+            text-align: center;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px;
+            border-radius: 8px;
         }
 
         .error-msg {
@@ -252,14 +298,6 @@
             border: 1px solid rgba(239, 68, 68, 0.3);
             margin-top: 12px;
             line-height: 1.5;
-        }
-
-        .note {
-            margin-top: 14px;
-            font-size: 11px;
-            color: var(--text-muted);
-            text-align: center;
-            line-height: 1.6;
         }
     </style>
 </head>
@@ -287,6 +325,11 @@
         </div>
 
         <div class="result-card" id="resultCard">
+            <div class="top-bar">
+                <span id="updatedAtText"></span>
+                <button class="refresh-btn" id="refreshBtn" onclick="fetchProfile()">↻ تحديث</button>
+            </div>
+
             <img src="" alt="صورة الحساب" class="avatar" id="avatarImg">
             <div class="profile-name">
                 <span id="displayName"></span>
@@ -295,33 +338,17 @@
             <div class="username-tag" id="handleText"></div>
             <div class="bio" id="bioText"></div>
 
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-value" id="followersCount">0</div>
-                    <div class="stat-label">المتابعين</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="likesCount">0</div>
-                    <div class="stat-label">إجمالي اللايكات</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="videosCount">0</div>
-                    <div class="stat-label">عدد المقاطع</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="regionValue">غير متاح</div>
-                    <div class="stat-label">البلد</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="nickChangedValue">غير متاح</div>
-                    <div class="stat-label">آخر تغيير للاسم</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="userChangedValue">غير متاح</div>
-                    <div class="stat-label">آخر تغيير لليوزر</div>
-                </div>
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="section-block" id="storiesSection">
+                <div class="section-title">الستوريات</div>
+                <div class="media-grid" id="storiesGrid"></div>
             </div>
-            <p class="note">البلد وتواريخ تغيير الاسم/اليوزر تظهر فقط إذا كانت متاحة في استجابة الحساب العامة.</p>
+
+            <div class="section-block" id="videosSection">
+                <div class="section-title">الفيديوهات</div>
+                <div class="media-grid" id="videosGrid"></div>
+            </div>
         </div>
     </div>
 
@@ -335,17 +362,14 @@
             return Number(num || 0).toLocaleString("en-US");
         }
 
-        function setField(id, val, isDateOrCode = false) {
-            const el = document.getElementById(id);
-            if (val && String(val).trim()) {
-                el.textContent = String(val).trim();
-                el.classList.remove("muted");
-                el.style.direction = isDateOrCode ? "ltr" : "rtl";
-            } else {
-                el.textContent = "غير متاح";
-                el.classList.add("muted");
-                el.style.direction = "rtl";
-            }
+        function addStatBox(container, label, value) {
+            if (value === null || value === undefined || String(value).trim() === "") return;
+            const box = document.createElement("div");
+            box.className = "stat-box";
+            box.innerHTML = `<div class="stat-value"></div><div class="stat-label"></div>`;
+            box.querySelector(".stat-value").textContent = value;
+            box.querySelector(".stat-label").textContent = label;
+            container.appendChild(box);
         }
 
         function showError(msg) {
@@ -361,6 +385,7 @@
         async function fetchProfile() {
             const username = document.getElementById("usernameInput").value.trim().replace(/^@/, "");
             const searchBtn = document.getElementById("searchBtn");
+            const refreshBtn = document.getElementById("refreshBtn");
             const loader = document.getElementById("loader");
             const resultCard = document.getElementById("resultCard");
             document.getElementById("errorMsg").style.display = "none";
@@ -373,6 +398,7 @@
             resultCard.style.display = "none";
             loader.style.display = "block";
             searchBtn.disabled = true;
+            refreshBtn.disabled = true;
 
             try {
                 const res = await fetch(SUPABASE_FUNCTION_URL, {
@@ -393,6 +419,8 @@
                     return;
                 }
 
+                document.getElementById("updatedAtText").textContent = data.updatedAt ? `آخر تحديث: ${data.updatedAt}` : "";
+
                 const avatarImg = document.getElementById("avatarImg");
                 if (data.avatar) {
                     avatarImg.src = data.avatar;
@@ -403,16 +431,67 @@
 
                 document.getElementById("displayName").textContent = data.name || username;
                 document.getElementById("handleText").textContent = data.handle || `@${username}`;
-                document.getElementById("bioText").textContent = data.bio || "";
+
+                const bioEl = document.getElementById("bioText");
+                if (data.bio && data.bio.trim()) {
+                    bioEl.textContent = data.bio;
+                    bioEl.style.display = "block";
+                } else {
+                    bioEl.style.display = "none";
+                }
+
                 document.getElementById("verifiedBadge").style.display = data.verified ? "inline" : "none";
 
-                document.getElementById("followersCount").textContent = formatNumber(data.followers);
-                document.getElementById("likesCount").textContent = formatNumber(data.likes);
-                document.getElementById("videosCount").textContent = formatNumber(data.videos);
+                // عرض البيانات المتوفرة فقط وإخفاء غير المتوفر تلقائياً
+                const statsGrid = document.getElementById("statsGrid");
+                statsGrid.innerHTML = "";
+                addStatBox(statsGrid, "المتابعين", formatNumber(data.followers));
+                addStatBox(statsGrid, "إجمالي اللايكات", formatNumber(data.likes));
+                addStatBox(statsGrid, "عدد المقاطع", formatNumber(data.videos));
+                addStatBox(statsGrid, "البلد", data.region);
+                addStatBox(statsGrid, "تاريخ إنشاء الحساب", data.createdAt);
+                addStatBox(statsGrid, "آخر تغيير للاسم", data.nicknameChangedAt);
+                addStatBox(statsGrid, "آخر تغيير لليوزر", data.usernameChangedAt);
 
-                setField("regionValue", data.region, true);
-                setField("nickChangedValue", data.nicknameChangedAt, true);
-                setField("userChangedValue", data.usernameChangedAt, true);
+                // الستوريات (تظهر فقط إن توفرت)
+                const storiesSection = document.getElementById("storiesSection");
+                const storiesGrid = document.getElementById("storiesGrid");
+                storiesGrid.innerHTML = "";
+                if (Array.isArray(data.storiesList) && data.storiesList.length > 0) {
+                    data.storiesList.forEach((s) => {
+                        const card = document.createElement("div");
+                        card.className = "media-card";
+                        card.innerHTML = s.playUrl
+                            ? `<video controls playsinline poster="${s.cover || ""}"><source src="${s.playUrl}" type="video/mp4"></video><div class="media-actions"><a href="${s.playUrl}" target="_blank" rel="noopener" download>تحميل</a></div>`
+                            : `<img src="${s.cover}" alt="ستوري">`;
+                        storiesGrid.appendChild(card);
+                    });
+                    storiesSection.style.display = "block";
+                } else {
+                    storiesSection.style.display = "none";
+                }
+
+                // الفيديوهات (تظهر فقط إن توفرت)
+                const videosSection = document.getElementById("videosSection");
+                const videosGrid = document.getElementById("videosGrid");
+                videosGrid.innerHTML = "";
+                if (Array.isArray(data.videosList) && data.videosList.length > 0) {
+                    data.videosList.forEach((v) => {
+                        const card = document.createElement("div");
+                        card.className = "media-card";
+                        const mediaHtml = v.playUrl
+                            ? `<video controls playsinline poster="${v.cover || ""}"><source src="${v.playUrl}" type="video/mp4"></video>`
+                            : (v.cover ? `<img src="${v.cover}" alt="فيديو">` : "");
+                        const actionHtml = v.playUrl
+                            ? `<a href="${v.playUrl}" target="_blank" rel="noopener" download>تحميل</a>`
+                            : (v.url ? `<a href="${v.url}" target="_blank" rel="noopener">فتح</a>` : "");
+                        card.innerHTML = `${mediaHtml}<div class="media-actions">${actionHtml}</div>`;
+                        videosGrid.appendChild(card);
+                    });
+                    videosSection.style.display = "block";
+                } else {
+                    videosSection.style.display = "none";
+                }
 
                 resultCard.style.display = "block";
             } catch {
@@ -420,6 +499,7 @@
                 showError("فشل الاتصال بالخادم، تأكد أن دالة tiktok-stats منشورة وأن Verify JWT with legacy secret متوقف.");
             } finally {
                 searchBtn.disabled = false;
+                refreshBtn.disabled = false;
             }
         }
     </script>
