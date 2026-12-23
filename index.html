@@ -36,15 +36,9 @@
             padding: 20px 16px 40px;
         }
 
-        .container {
-            width: 100%;
-            max-width: 460px;
-        }
+        .container { width: 100%; max-width: 460px; }
 
-        header {
-            text-align: center;
-            margin: 10px 0 22px;
-        }
+        header { text-align: center; margin: 10px 0 22px; }
 
         .badge {
             display: inline-block;
@@ -70,7 +64,6 @@
         }
 
         .input-group { display: flex; gap: 8px; }
-
         .input-wrapper { flex: 1; position: relative; }
 
         .input-wrapper span {
@@ -101,9 +94,9 @@
             background: var(--accent);
             color: #fff;
             border: none;
-            padding: 0 20px;
+            padding: 0 18px;
             border-radius: 12px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
@@ -113,11 +106,7 @@
         button:hover { background: var(--accent-hover); }
         button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .loader {
-            display: none;
-            text-align: center;
-            padding: 32px 0;
-        }
+        .loader { display: none; text-align: center; padding: 32px 0; }
 
         .spinner {
             width: 36px;
@@ -237,11 +226,30 @@
             padding-top: 16px;
         }
 
-        .section-title {
-            font-size: 15px;
-            font-weight: 800;
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
             margin-bottom: 12px;
-            color: #f8fafc;
+        }
+
+        .section-title { font-size: 15px; font-weight: 800; color: #f8fafc; }
+
+        .download-all-btn {
+            background: var(--accent);
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .download-status {
+            font-size: 12px;
+            color: #2dd4bf;
+            margin-bottom: 10px;
+            display: none;
         }
 
         .media-grid {
@@ -267,13 +275,7 @@
             background: #000;
         }
 
-        .media-actions {
-            padding: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-        }
+        .media-actions { padding: 8px; display: flex; gap: 6px; }
 
         .media-actions a {
             flex: 1;
@@ -341,12 +343,18 @@
             <div class="stats-grid" id="statsGrid"></div>
 
             <div class="section-block" id="storiesSection">
-                <div class="section-title">الستوريات</div>
+                <div class="section-header">
+                    <div class="section-title" id="storiesTitle">الستوريات</div>
+                </div>
                 <div class="media-grid" id="storiesGrid"></div>
             </div>
 
             <div class="section-block" id="videosSection">
-                <div class="section-title">الفيديوهات</div>
+                <div class="section-header">
+                    <div class="section-title" id="videosTitle">الفيديوهات</div>
+                    <button class="download-all-btn" id="downloadAllBtn" onclick="downloadAllVideos()">⬇ تحميل الكل</button>
+                </div>
+                <div class="download-status" id="downloadStatus"></div>
                 <div class="media-grid" id="videosGrid"></div>
             </div>
         </div>
@@ -355,6 +363,9 @@
     <script>
         const SUPABASE_FUNCTION_URL = "https://cursiwpgzaisednzpjsi.supabase.co/functions/v1/tiktok-stats";
         const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
+
+        let currentVideos = [];
+        let currentHandle = "tiktok";
 
         function formatNumber(num) {
             if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
@@ -382,13 +393,49 @@
             if (e.key === "Enter") fetchProfile();
         });
 
+        async function downloadAllVideos() {
+            const downloadable = currentVideos.filter(v => v.playUrl);
+            const btn = document.getElementById("downloadAllBtn");
+            const status = document.getElementById("downloadStatus");
+
+            if (!downloadable.length) {
+                status.textContent = "لا توجد روابط تحميل مباشرة متاحة لهذه الفيديوهات.";
+                status.style.display = "block";
+                return;
+            }
+
+            btn.disabled = true;
+            status.style.display = "block";
+
+            for (let i = 0; i < downloadable.length; i++) {
+                const v = downloadable[i];
+                status.textContent = `جاري بدء تحميل ${i + 1} من ${downloadable.length}...`;
+
+                const a = document.createElement("a");
+                a.href = v.playUrl;
+                a.download = `${currentHandle}_${v.id || i + 1}.mp4`;
+                a.target = "_blank";
+                a.rel = "noopener";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                await new Promise(r => setTimeout(r, 900));
+            }
+
+            status.textContent = `تم إرسال ${downloadable.length} فيديو للتنزيل (في Safari قد تحتاج لتأكيد التنزيل لكل ملف).`;
+            btn.disabled = false;
+        }
+
         async function fetchProfile() {
             const username = document.getElementById("usernameInput").value.trim().replace(/^@/, "");
             const searchBtn = document.getElementById("searchBtn");
             const refreshBtn = document.getElementById("refreshBtn");
             const loader = document.getElementById("loader");
             const resultCard = document.getElementById("resultCard");
+            const status = document.getElementById("downloadStatus");
             document.getElementById("errorMsg").style.display = "none";
+            status.style.display = "none";
 
             if (!username) {
                 showError("الرجاء إدخال اسم المستخدم");
@@ -408,7 +455,7 @@
                         "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
                         "apikey": SUPABASE_ANON_KEY
                     },
-                    body: JSON.stringify({ username })
+                    body: JSON.stringify({ username, loadAllVideos: true })
                 });
 
                 const data = await res.json();
@@ -418,6 +465,9 @@
                     showError(data.error || `تعذر جلب البيانات (رمز الخطأ: ${res.status})`);
                     return;
                 }
+
+                currentHandle = (data.handle || username).replace(/^@/, "");
+                currentVideos = Array.isArray(data.videosList) ? data.videosList : [];
 
                 document.getElementById("updatedAtText").textContent = data.updatedAt ? `آخر تحديث: ${data.updatedAt}` : "";
 
@@ -442,7 +492,6 @@
 
                 document.getElementById("verifiedBadge").style.display = data.verified ? "inline" : "none";
 
-                // عرض البيانات المتوفرة فقط وإخفاء غير المتوفر تلقائياً
                 const statsGrid = document.getElementById("statsGrid");
                 statsGrid.innerHTML = "";
                 addStatBox(statsGrid, "المتابعين", formatNumber(data.followers));
@@ -453,11 +502,11 @@
                 addStatBox(statsGrid, "آخر تغيير للاسم", data.nicknameChangedAt);
                 addStatBox(statsGrid, "آخر تغيير لليوزر", data.usernameChangedAt);
 
-                // الستوريات (تظهر فقط إن توفرت)
                 const storiesSection = document.getElementById("storiesSection");
                 const storiesGrid = document.getElementById("storiesGrid");
                 storiesGrid.innerHTML = "";
                 if (Array.isArray(data.storiesList) && data.storiesList.length > 0) {
+                    document.getElementById("storiesTitle").textContent = `الستوريات (${data.storiesList.length})`;
                     data.storiesList.forEach((s) => {
                         const card = document.createElement("div");
                         card.className = "media-card";
@@ -471,12 +520,13 @@
                     storiesSection.style.display = "none";
                 }
 
-                // الفيديوهات (تظهر فقط إن توفرت)
                 const videosSection = document.getElementById("videosSection");
                 const videosGrid = document.getElementById("videosGrid");
                 videosGrid.innerHTML = "";
-                if (Array.isArray(data.videosList) && data.videosList.length > 0) {
-                    data.videosList.forEach((v) => {
+                if (currentVideos.length > 0) {
+                    const labelSuffix = data.allVideosLoaded ? "كاملة" : "المتاحة";
+                    document.getElementById("videosTitle").textContent = `الفيديوهات (${currentVideos.length} ${labelSuffix})`;
+                    currentVideos.forEach((v) => {
                         const card = document.createElement("div");
                         card.className = "media-card";
                         const mediaHtml = v.playUrl
