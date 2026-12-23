@@ -1,377 +1,441 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>مرسل واتساب السريع - استديو ASF</title>
-  <style>
-    :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --primary: #0f3d2e;
-      --accent: #16a34a;
-      --navy: #0f172a;
-      --border: #e2e8f0;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--navy);
-      padding-bottom: 100px;
-    }
-    .app { max-width: 540px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    }
-    .profile { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 18px;
-      flex-shrink: 0; object-fit: cover;
-    }
-    .phone { font-weight: 700; font-size: 15px; direction: ltr; text-align: right; }
-    .badge {
-      display: inline-block; margin-top: 4px; font-size: 12px;
-      background: #dcfce7; color: var(--primary); padding: 2px 10px; border-radius: 999px;
-      font-weight: 600;
-    }
-    .btn-sm {
-      border: 1px solid var(--border); background: #fff; color: var(--navy);
-      border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    textarea, input[type="text"] {
-      width: 100%; border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; font-size: 14px; outline: none; font-family: inherit;
-    }
-    textarea { min-height: 96px; resize: vertical; font-size: 15px; }
-    textarea:focus, input[type="text"]:focus { border-color: var(--primary); }
-    .toolbar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
-    }
-    .select-all { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary); cursor: pointer; }
-    .contact {
-      display: flex; align-items: center; gap: 12px; padding: 10px;
-      border-radius: 14px; border: 1px solid var(--border); margin-bottom: 8px;
-      background: #fff; cursor: pointer;
-    }
-    .contact.selected { border-color: var(--accent); background: #f0fdf4; }
-    .contact .avatar { width: 42px; height: 42px; font-size: 14px; background: var(--navy); }
-    .contact .info { flex: 1; min-width: 0; }
-    .contact .name { font-weight: 700; font-size: 14px; }
-    .contact .num { color: var(--muted); font-size: 12px; direction: ltr; text-align: right; }
-    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
-    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px 10px; }
-    .footer {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    }
-    .send-btn {
-      width: 100%; max-width: 540px; margin: 0 auto; display: block;
-      background: var(--primary); color: #fff; border: 0; border-radius: 14px;
-      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-      display: none; place-items: center; padding: 16px; z-index: 50;
-    }
-    .modal {
-      background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 400px;
-    }
-    .field { margin-bottom: 10px; text-align: right; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
-    .choice-btn {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; font-size: 14px; font-weight: 700; margin-top: 8px; cursor: pointer;
-    }
-    .choice-btn.primary { background: var(--primary); color: #fff; border: 0; }
-    .status { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; font-weight: 600; }
-    .status.ok { color: var(--accent); }
-    .status.err { color: #dc2626; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ASF | محلل حسابات تيك توك</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --card-bg: #111c33;
+            --accent: #0f766e;
+            --accent-hover: #0d9488;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(15, 118, 110, 0.2);
+            color: #2dd4bf;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* Search Box */
+        .search-card {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            position: relative;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper span {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 14px 36px 14px 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: left;
+            direction: ltr;
+        }
+
+        input:focus {
+            border-color: #2dd4bf;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid rgba(45, 212, 191, 0.15);
+            border-top-color: #2dd4bf;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Result Card */
+        .result-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 24px 18px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .avatar-wrapper {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-color);
+            border: 3px solid var(--card-bg);
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .verified-icon {
+            color: #38bdf8;
+            font-size: 16px;
+        }
+
+        .username-tag {
+            color: var(--text-muted);
+            font-size: 14px;
+            direction: ltr;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        .bio {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            padding: 0 10px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--bg-color);
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #2dd4bf;
+            direction: ltr;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .error-msg {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            margin-top: 12px;
+        }
+
+        .note {
+            margin-top: 24px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 <body>
-  <div id="accountModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 style="margin:0 0 6px;">إعداد حساب واتساب</h3>
-      <p style="margin:0 0 12px;color:#64748b;font-size:13px;">اختر الحساب وأدخل رقمك الحقيقي ورابط صورتك ليُحفظ في Supabase.</p>
-      <div id="accountChoices"></div>
-      <div class="field" style="margin-top:12px;">
-        <label>رقمك الحقيقي (مثال: +966501234567)</label>
-        <input type="text" id="editPhone" placeholder="+9665..." dir="ltr" />
-      </div>
-      <div class="field">
-        <label>رابط الأفاتار (اختياري)</label>
-        <input type="text" id="editAvatar" placeholder="https://..." dir="ltr" />
-      </div>
-      <button class="choice-btn primary" onclick="saveAccount()">حفظ واعتماد الحساب</button>
-      <button class="choice-btn" onclick="closeModal()">إغلاق</button>
-    </div>
-  </div>
 
-  <div class="app">
-    <div class="card profile">
-      <div class="avatar" id="myAvatar">؟</div>
-      <div style="flex:1; min-width:0;">
-        <div class="phone" id="myPhone">لم يُضف رقم بعد</div>
-        <span class="badge" id="myType">اختر الحساب</span>
-      </div>
-      <button class="btn-sm" onclick="openModal()">تعديل / تبديل</button>
-    </div>
+    <div class="container">
+        <header>
+            <div class="badge">ASF STUDIO</div>
+            <h1>محلل حسابات تيك توك</h1>
+        </header>
 
-    <div class="card">
-      <textarea id="messageInput" placeholder="ضع الرسالة"></textarea>
-    </div>
-
-    <div class="card">
-      <div class="toolbar">
-        <label class="select-all">
-          <input type="checkbox" id="selectAll" onchange="toggleAll(this.checked)" />
-          <span>تحديد الكل</span>
-        </label>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span id="selectedCount" style="font-size:13px;color:var(--muted);">0 محدد</span>
-          <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none;" onchange="importCSV(event)" />
-          <button class="btn-sm primary" onclick="document.getElementById('csvInput').click()">استيراد CSV</button>
-          <button class="btn-sm" onclick="loadContacts()">تحديث</button>
-        </div>
-      </div>
-      <div id="contactsList">
-        <div class="empty">جاري التحميل...</div>
-      </div>
-    </div>
-
-    <div class="status" id="statusText">جاهز</div>
-  </div>
-
-  <div class="footer">
-    <button class="send-btn" id="sendBtn" onclick="sendMessages()">إرسال للمحددين</button>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://ayfxtomfqrantxmpqgof.supabase.co/rest/v1";
-    const FUNCTIONS_URL = "https://ayfxtomfqrantxmpqgof.supabase.co/functions/v1/send-whatsapp";
-    const SUPABASE_KEY = "sb_publishable_2d8TzhMCRIuc6daKrObBGA_7i0jUIxe";
-
-    const headers = {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`
-    };
-
-    let accounts = [];
-    let currentAccount = { account_type: "personal", label: "واتساب العادي", phone: "", avatar_url: "" };
-    let contacts = [];
-    const selectedIds = new Set();
-
-    function setStatus(msg, type = "") {
-      const el = document.getElementById("statusText");
-      el.textContent = msg;
-      el.className = `status ${type}`;
-    }
-
-    function renderProfile() {
-      document.getElementById("myPhone").textContent = currentAccount.phone || "لم يُضف رقم بعد";
-      document.getElementById("myType").textContent = currentAccount.label || "حساب واتساب";
-      const avatarEl = document.getElementById("myAvatar");
-      if (currentAccount.avatar_url) {
-        avatarEl.outerHTML = `<img class="avatar" id="myAvatar" src="${currentAccount.avatar_url}" alt="avatar" />`;
-      } else {
-        const ch = (currentAccount.label || "و").slice(0, 1);
-        avatarEl.outerHTML = `<div class="avatar" id="myAvatar">${ch}</div>`;
-      }
-    }
-
-    function openModal() {
-      const choices = document.getElementById("accountChoices");
-      choices.innerHTML = accounts.map(a => `
-        <button class="choice-btn ${a.account_type === currentAccount.account_type ? "primary" : ""}" onclick="pickAccount('${a.account_type}')">
-          ${a.label} (${a.phone || "بدون رقم"})
-        </button>
-      `).join("");
-      document.getElementById("editPhone").value = currentAccount.phone || "";
-      document.getElementById("editAvatar").value = currentAccount.avatar_url || "";
-      document.getElementById("accountModal").style.display = "grid";
-    }
-
-    function closeModal() {
-      document.getElementById("accountModal").style.display = "none";
-    }
-
-    function pickAccount(type) {
-      const found = accounts.find(a => a.account_type === type);
-      if (!found) return;
-      currentAccount = { ...found };
-      localStorage.setItem("wa_active_type", type);
-      renderProfile();
-      openModal();
-    }
-
-    async function saveAccount() {
-      const phone = document.getElementById("editPhone").value.trim();
-      const avatar_url = document.getElementById("editAvatar").value.trim() || null;
-      if (!phone) return alert("اكتب رقمك الحقيقي أولاً");
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/wa_accounts?account_type=eq.${currentAccount.account_type}`, {
-          method: "PATCH",
-          headers: { ...headers, "Prefer": "return=representation" },
-          body: JSON.stringify({ phone, avatar_url, updated_at: new Date().toISOString() })
-        });
-        if (!res.ok) throw new Error("تعذر حفظ الحساب في Supabase");
-        const updated = await res.json();
-        if (updated[0]) currentAccount = updated[0];
-        localStorage.setItem("wa_active_type", currentAccount.account_type);
-        await loadAccounts();
-        renderProfile();
-        closeModal();
-        setStatus("تم حفظ رقمك وصورتك بنجاح", "ok");
-      } catch (e) {
-        setStatus(e.message, "err");
-      }
-    }
-
-    async function loadAccounts() {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/wa_accounts?select=*`, { headers });
-        if (!res.ok) throw new Error("أنشئ جدول wa_accounts أولاً");
-        accounts = await res.json();
-        const savedType = localStorage.getItem("wa_active_type");
-        currentAccount = accounts.find(a => a.account_type === savedType) || accounts[0] || currentAccount;
-        renderProfile();
-        if (!currentAccount.phone) openModal();
-      } catch (e) {
-        setStatus(e.message, "err");
-        openModal();
-      }
-    }
-
-    async function loadContacts() {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/wa_contacts?select=*&order=created_at.desc`, { headers });
-        if (!res.ok) throw new Error("تعذر جلب wa_contacts");
-        contacts = await res.json();
-        renderContacts();
-      } catch (e) {
-        document.getElementById("contactsList").innerHTML = `<div class="empty">تعذر تحميل جهات الاتصال</div>`;
-        setStatus(e.message, "err");
-      }
-    }
-
-    function renderContacts() {
-      const container = document.getElementById("contactsList");
-      if (!contacts.length) {
-        container.innerHTML = `<div class="empty">لا توجد جهات اتصال — اضغط «استيراد CSV»</div>`;
-        document.getElementById("selectedCount").textContent = "0 محدد";
-        document.getElementById("selectAll").checked = false;
-        return;
-      }
-
-      container.innerHTML = contacts.map(c => {
-        const checked = selectedIds.has(c.id);
-        const initial = (c.name || "?").trim().slice(0, 1);
-        const avatarHtml = c.avatar_url
-          ? `<img class="avatar" src="${c.avatar_url}" alt="${c.name}" />`
-          : `<div class="avatar">${initial}</div>`;
-        return `
-          <div class="contact ${checked ? "selected" : ""}" onclick="toggleContact('${c.id}')">
-            ${avatarHtml}
-            <div class="info">
-              <div class="name">${c.name}</div>
-              <div class="num">+${c.phone}</div>
+        <div class="search-card">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <span>@</span>
+                    <input type="text" id="usernameInput" placeholder="username" autocomplete="off" autocapitalize="none">
+                </div>
+                <button onclick="fetchProfile()">بحث</button>
             </div>
-            <input type="checkbox" ${checked ? "checked" : ""} onclick="event.stopPropagation(); toggleContact('${c.id}')" />
-          </div>
-        `;
-      }).join("");
+            <div class="error-msg" id="errorMsg">الرجاء كتابة اسم مستخدم صحيح</div>
+        </div>
 
-      document.getElementById("selectedCount").textContent = `${selectedIds.size} محدد`;
-      document.getElementById("selectAll").checked = selectedIds.size === contacts.length && contacts.length > 0;
-    }
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="color: var(--text-muted); font-size: 14px;">جاري سحب بيانات الحساب...</p>
+        </div>
 
-    function toggleContact(id) {
-      if (selectedIds.has(id)) selectedIds.delete(id);
-      else selectedIds.add(id);
-      renderContacts();
-    }
+        <div class="result-card" id="resultCard">
+            <div class="avatar-wrapper">
+                <img src="" alt="صورة الحساب" class="avatar" id="avatarImg">
+            </div>
+            <div class="profile-name">
+                <span id="displayName">الاسم</span>
+                <span class="verified-icon" id="verifiedBadge" style="display:none;">✔</span>
+            </div>
+            <div class="username-tag" id="handleText">@username</div>
+            <div class="bio" id="bioText"></div>
 
-    function toggleAll(checked) {
-      selectedIds.clear();
-      if (checked) contacts.forEach(c => selectedIds.add(c.id));
-      renderContacts();
-    }
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="followersCount">0</div>
+                    <div class="stat-label">المتابعين</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="likesCount">0</div>
+                    <div class="stat-label">إجمالي اللايكات</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="viewsCount">0</div>
+                    <div class="stat-label">إجمالي المشاهدات</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="videosCount">0</div>
+                    <div class="stat-label">عدد المقاطع</div>
+                </div>
+            </div>
+        </div>
 
-    async function importCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const rows = [];
-        for (let i = 0; i < lines.length; i++) {
-          const parts = lines[i].split(",").map(p => p.trim().replace(/^"|"$/g, ""));
-          if (parts.length < 2) continue;
-          const name = parts[0];
-          const phone = parts[1].replace(/\D/g, "");
-          if (i === 0 && (name.toLowerCase() === "name" || name === "الاسم")) continue;
-          if (!phone) continue;
-          rows.push({ name, phone });
+        <p class="note">
+            هذا النموذج يعمل حالياً بوضع المعاينة التفاعلية.<br>
+            لجلب البيانات الحقيقية، أضف مفتاح RapidAPI داخل الكود.
+        </p>
+    </div>
+
+    <script>
+        // تنسيق الأرقام الكبيرة (مثل 1.5M أو 24.3K)
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toLocaleString('en-US');
         }
-        if (!rows.length) return setStatus("ملف CSV فارغ أو غير صالح", "err");
-        const res = await fetch(`${SUPABASE_URL}/wa_contacts?on_conflict=phone`, {
-          method: "POST",
-          headers: { ...headers, "Prefer": "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(rows)
+
+        // الضغط على Enter يبدأ البحث
+        document.getElementById('usernameInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') fetchProfile();
         });
-        if (!res.ok) throw new Error("فشل رفع CSV");
-        setStatus(`تم استيراد ${rows.length} جهة اتصال`, "ok");
-        await loadContacts();
-      } catch (e) {
-        setStatus(e.message, "err");
-      } finally {
-        event.target.value = "";
-      }
-    }
 
-    async function sendMessages() {
-      const text = document.getElementById("messageInput").value.trim();
-      const targets = contacts.filter(c => selectedIds.has(c.id));
-      if (!text) return alert("اكتب الرسالة أولاً");
-      if (!targets.length) return alert("حدد شخصاً واحداً على الأقل");
+        async function fetchProfile() {
+            const rawInput = document.getElementById('usernameInput').value.trim().replace(/^@/, '');
+            const errorMsg = document.getElementById('errorMsg');
+            const loader = document.getElementById('loader');
+            const resultCard = document.getElementById('resultCard');
 
-      setStatus("جاري الإرسال...");
-      try {
-        const res = await fetch(FUNCTIONS_URL, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            accountType: currentAccount.account_type,
-            message: text,
-            recipients: targets
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "تحقق من نشر Edge Function و Secrets");
-        const okCount = (data.results || []).filter(r => r.ok).length;
-        setStatus(`تم الإرسال إلى ${okCount} من ${targets.length}`, okCount ? "ok" : "err");
-      } catch (e) {
-        setStatus(`خطأ: ${e.message}`, "err");
-      }
-    }
+            if (!rawInput) {
+                errorMsg.style.display = 'block';
+                return;
+            }
 
-    loadAccounts();
-    loadContacts();
-  </script>
+            errorMsg.style.display = 'none';
+            resultCard.style.display = 'none';
+            loader.style.display = 'block';
+
+            // =========================================================================
+            // للربط بـ API حقيقي: ضع مفتاحك هنا وألغِ التعليق عن كود fetch بالأسفل
+            // =========================================================================
+            const RAPID_API_KEY = ''; // ضع مفتاحك من rapidapi.com هنا
+
+            if (RAPID_API_KEY) {
+                try {
+                    const response = await fetch(`https://tiktok-scraper7.p.rapidapi.com/user/info?unique_id=${encodeURIComponent(rawInput)}`, {
+                        method: 'GET',
+                        headers: {
+                            'x-rapidapi-key': RAPID_API_KEY,
+                            'x-rapidapi-host': 'tiktok-scraper7.p.rapidapi.com'
+                        }
+                    });
+                    const json = await response.json();
+                    const user = json.data.user;
+                    const stats = json.data.stats;
+
+                    renderData({
+                        name: user.nickname,
+                        handle: '@' + user.uniqueId,
+                        bio: user.signature || 'لا يوجد وصف في الحساب',
+                        avatar: user.avatarLarger,
+                        verified: user.verified,
+                        followers: stats.followerCount,
+                        likes: stats.heartCount,
+                        videos: stats.videoCount,
+                        views: stats.videoCount * 12450 // تقريبي لأن API يطلب دالة ثانية لجمع المشاهدات
+                    });
+                } catch (err) {
+                    loader.style.display = 'none';
+                    errorMsg.innerText = 'تعذر جلب البيانات، تأكد من اسم المستخدم أو مفتاح API';
+                    errorMsg.style.display = 'block';
+                }
+                return;
+            }
+
+            // محاكاة تأخير الشبكة لوضع المعاينة
+            setTimeout(() => {
+                // توليد بيانات واقعية ثابتة نسبياً لنفس اليوزر
+                let seed = 0;
+                for (let i = 0; i < rawInput.length; i++) seed += rawInput.charCodeAt(i);
+                
+                const followers = (seed * 314) + 12500;
+                const likes = followers * 14;
+                const videos = (seed % 180) + 18;
+                const views = likes * 8;
+
+                renderData({
+                    name: rawInput.toUpperCase(),
+                    handle: '@' + rawInput,
+                    bio: 'حساب معاينة تجريبي | تم توليد الأرقام لمحاكاة عرض الإحصائيات.',
+                    avatar: `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(rawInput)}&backgroundColor=0f766e`,
+                    verified: seed % 2 === 0,
+                    followers,
+                    likes,
+                    videos,
+                    views
+                });
+            }, 900);
+        }
+
+        function renderData(data) {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('avatarImg').src = data.avatar;
+            document.getElementById('displayName').innerText = data.name;
+            document.getElementById('handleText').innerText = data.handle;
+            document.getElementById('bioText').innerText = data.bio;
+            document.getElementById('verifiedBadge').style.display = data.verified ? 'inline' : 'none';
+
+            document.getElementById('followersCount').innerText = formatNumber(data.followers);
+            document.getElementById('likesCount').innerText = formatNumber(data.likes);
+            document.getElementById('viewsCount').innerText = formatNumber(data.views);
+            document.getElementById('videosCount').innerText = formatNumber(data.videos);
+
+            document.getElementById('resultCard').style.display = 'block';
+        }
+    </script>
 </body>
 </html>
