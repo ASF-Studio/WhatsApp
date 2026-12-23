@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>ASF | محلل حسابات تيك توك</title>
+    <title>ASF | محلل حسابات تيك توك (حقيقي)</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0b1120;
-            --card-bg: #111c33;
+            --bg-color: #071310;
+            --card-bg: #0e221d;
             --accent: #0f766e;
             --accent-hover: #0d9488;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border-color: #1e293b;
+            --border-color: #1b3b33;
         }
 
         * {
@@ -41,45 +41,39 @@
             max-width: 440px;
         }
 
-        /* Header */
         header {
             text-align: center;
-            margin-bottom: 24px;
-            margin-top: 10px;
+            margin: 10px 0 24px;
         }
 
         .badge {
             display: inline-block;
-            background: rgba(15, 118, 110, 0.2);
+            background: rgba(15, 118, 110, 0.22);
             color: #2dd4bf;
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 8px;
-            border: 1px solid rgba(45, 212, 191, 0.3);
+            border: 1px solid rgba(45, 212, 191, 0.35);
         }
 
         h1 {
             font-size: 24px;
             font-weight: 800;
-            letter-spacing: -0.5px;
         }
 
-        /* Search Box */
         .search-card {
             background: var(--card-bg);
             padding: 16px;
             border-radius: 18px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
             margin-bottom: 20px;
         }
 
         .input-group {
             display: flex;
             gap: 8px;
-            position: relative;
         }
 
         .input-wrapper {
@@ -94,7 +88,6 @@
             transform: translateY(-50%);
             color: var(--text-muted);
             font-weight: 700;
-            font-size: 16px;
         }
 
         input {
@@ -106,7 +99,6 @@
             border-radius: 12px;
             font-size: 16px;
             outline: none;
-            transition: border-color 0.2s;
             text-align: left;
             direction: ltr;
         }
@@ -117,25 +109,19 @@
 
         button {
             background: var(--accent);
-            color: white;
+            color: #fff;
             border: none;
             padding: 0 20px;
             border-radius: 12px;
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        button:active {
-            transform: scale(0.96);
         }
 
         button:hover {
             background: var(--accent-hover);
         }
 
-        /* Loading Animation */
         .loader {
             display: none;
             text-align: center;
@@ -156,7 +142,6 @@
             to { transform: rotate(360deg); }
         }
 
-        /* Result Card */
         .result-card {
             display: none;
             background: var(--card-bg);
@@ -164,64 +149,38 @@
             border: 1px solid var(--border-color);
             padding: 24px 18px;
             text-align: center;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .avatar-wrapper {
-            width: 88px;
-            height: 88px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            padding: 3px;
-            background: linear-gradient(135deg, #2dd4bf, #0f766e);
         }
 
         .avatar {
-            width: 100%;
-            height: 100%;
+            width: 86px;
+            height: 86px;
             border-radius: 50%;
             object-fit: cover;
+            border: 3px solid #2dd4bf;
+            margin: 0 auto 12px;
+            display: block;
             background: var(--bg-color);
-            border: 3px solid var(--card-bg);
         }
 
         .profile-name {
             font-size: 20px;
             font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .verified-icon {
-            color: #38bdf8;
-            font-size: 16px;
         }
 
         .username-tag {
             color: var(--text-muted);
             font-size: 14px;
             direction: ltr;
-            margin-top: 2px;
-            margin-bottom: 10px;
+            margin: 2px 0 10px;
         }
 
         .bio {
             font-size: 13px;
             color: #cbd5e1;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             line-height: 1.5;
-            padding: 0 10px;
         }
 
-        /* Stats Grid */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -246,7 +205,6 @@
             font-size: 12px;
             color: var(--text-muted);
             margin-top: 4px;
-            font-weight: 500;
         }
 
         .error-msg {
@@ -262,7 +220,7 @@
         }
 
         .note {
-            margin-top: 24px;
+            margin-top: 14px;
             font-size: 11px;
             color: var(--text-muted);
             text-align: center;
@@ -271,10 +229,9 @@
     </style>
 </head>
 <body>
-
     <div class="container">
         <header>
-            <div class="badge">ASF STUDIO</div>
+            <div class="badge">ASF STUDIO · LIVE</div>
             <h1>محلل حسابات تيك توك</h1>
         </header>
 
@@ -286,23 +243,18 @@
                 </div>
                 <button onclick="fetchProfile()">بحث</button>
             </div>
-            <div class="error-msg" id="errorMsg">الرجاء كتابة اسم مستخدم صحيح</div>
+            <div class="error-msg" id="errorMsg"></div>
         </div>
 
         <div class="loader" id="loader">
             <div class="spinner"></div>
-            <p style="color: var(--text-muted); font-size: 14px;">جاري سحب بيانات الحساب...</p>
+            <p style="color: var(--text-muted); font-size: 14px;">جاري جلب البيانات الحقيقية...</p>
         </div>
 
         <div class="result-card" id="resultCard">
-            <div class="avatar-wrapper">
-                <img src="" alt="صورة الحساب" class="avatar" id="avatarImg">
-            </div>
-            <div class="profile-name">
-                <span id="displayName">الاسم</span>
-                <span class="verified-icon" id="verifiedBadge" style="display:none;">✔</span>
-            </div>
-            <div class="username-tag" id="handleText">@username</div>
+            <img src="" alt="صورة الحساب" class="avatar" id="avatarImg">
+            <div class="profile-name" id="displayName"></div>
+            <div class="username-tag" id="handleText"></div>
             <div class="bio" id="bioText"></div>
 
             <div class="stats-grid">
@@ -316,125 +268,93 @@
                 </div>
                 <div class="stat-box">
                     <div class="stat-value" id="viewsCount">0</div>
-                    <div class="stat-label">إجمالي المشاهدات</div>
+                    <div class="stat-label" id="viewsLabel">مشاهدات المقاطع</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-value" id="videosCount">0</div>
                     <div class="stat-label">عدد المقاطع</div>
                 </div>
             </div>
+            <p class="note" id="viewsNote"></p>
         </div>
-
-        <p class="note">
-            هذا النموذج يعمل حالياً بوضع المعاينة التفاعلية.<br>
-            لجلب البيانات الحقيقية، أضف مفتاح RapidAPI داخل الكود.
-        </p>
     </div>
 
     <script>
-        // تنسيق الأرقام الكبيرة (مثل 1.5M أو 24.3K)
+        // ضع رابط Supabase Edge Function الخاص بك هنا
+        const SUPABASE_FUNCTION_URL = "https://YOUR_PROJECT_REF.supabase.co/functions/v1/tiktok-stats";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
         function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-            return num.toLocaleString('en-US');
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+            if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+            return Number(num || 0).toLocaleString("en-US");
         }
 
-        // الضغط على Enter يبدأ البحث
-        document.getElementById('usernameInput').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') fetchProfile();
+        function showError(msg) {
+            const el = document.getElementById("errorMsg");
+            el.textContent = msg;
+            el.style.display = "block";
+        }
+
+        document.getElementById("usernameInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") fetchProfile();
         });
 
         async function fetchProfile() {
-            const rawInput = document.getElementById('usernameInput').value.trim().replace(/^@/, '');
-            const errorMsg = document.getElementById('errorMsg');
-            const loader = document.getElementById('loader');
-            const resultCard = document.getElementById('resultCard');
+            const username = document.getElementById("usernameInput").value.trim().replace(/^@/, "");
+            const loader = document.getElementById("loader");
+            const resultCard = document.getElementById("resultCard");
+            document.getElementById("errorMsg").style.display = "none";
 
-            if (!rawInput) {
-                errorMsg.style.display = 'block';
+            if (!username) {
+                showError("الرجاء إدخال اسم المستخدم");
                 return;
             }
 
-            errorMsg.style.display = 'none';
-            resultCard.style.display = 'none';
-            loader.style.display = 'block';
-
-            // =========================================================================
-            // للربط بـ API حقيقي: ضع مفتاحك هنا وألغِ التعليق عن كود fetch بالأسفل
-            // =========================================================================
-            const RAPID_API_KEY = ''; // ضع مفتاحك من rapidapi.com هنا
-
-            if (RAPID_API_KEY) {
-                try {
-                    const response = await fetch(`https://tiktok-scraper7.p.rapidapi.com/user/info?unique_id=${encodeURIComponent(rawInput)}`, {
-                        method: 'GET',
-                        headers: {
-                            'x-rapidapi-key': RAPID_API_KEY,
-                            'x-rapidapi-host': 'tiktok-scraper7.p.rapidapi.com'
-                        }
-                    });
-                    const json = await response.json();
-                    const user = json.data.user;
-                    const stats = json.data.stats;
-
-                    renderData({
-                        name: user.nickname,
-                        handle: '@' + user.uniqueId,
-                        bio: user.signature || 'لا يوجد وصف في الحساب',
-                        avatar: user.avatarLarger,
-                        verified: user.verified,
-                        followers: stats.followerCount,
-                        likes: stats.heartCount,
-                        videos: stats.videoCount,
-                        views: stats.videoCount * 12450 // تقريبي لأن API يطلب دالة ثانية لجمع المشاهدات
-                    });
-                } catch (err) {
-                    loader.style.display = 'none';
-                    errorMsg.innerText = 'تعذر جلب البيانات، تأكد من اسم المستخدم أو مفتاح API';
-                    errorMsg.style.display = 'block';
-                }
+            if (SUPABASE_FUNCTION_URL.includes("YOUR_PROJECT_REF")) {
+                showError("أضف رابط Supabase Edge Function ومفتاح anon أولاً داخل الكود.");
                 return;
             }
 
-            // محاكاة تأخير الشبكة لوضع المعاينة
-            setTimeout(() => {
-                // توليد بيانات واقعية ثابتة نسبياً لنفس اليوزر
-                let seed = 0;
-                for (let i = 0; i < rawInput.length; i++) seed += rawInput.charCodeAt(i);
-                
-                const followers = (seed * 314) + 12500;
-                const likes = followers * 14;
-                const videos = (seed % 180) + 18;
-                const views = likes * 8;
+            resultCard.style.display = "none";
+            loader.style.display = "block";
 
-                renderData({
-                    name: rawInput.toUpperCase(),
-                    handle: '@' + rawInput,
-                    bio: 'حساب معاينة تجريبي | تم توليد الأرقام لمحاكاة عرض الإحصائيات.',
-                    avatar: `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(rawInput)}&backgroundColor=0f766e`,
-                    verified: seed % 2 === 0,
-                    followers,
-                    likes,
-                    videos,
-                    views
+            try {
+                const res = await fetch(SUPABASE_FUNCTION_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({ username })
                 });
-            }, 900);
-        }
 
-        function renderData(data) {
-            document.getElementById('loader').style.display = 'none';
-            document.getElementById('avatarImg').src = data.avatar;
-            document.getElementById('displayName').innerText = data.name;
-            document.getElementById('handleText').innerText = data.handle;
-            document.getElementById('bioText').innerText = data.bio;
-            document.getElementById('verifiedBadge').style.display = data.verified ? 'inline' : 'none';
+                const data = await res.json();
+                loader.style.display = "none";
 
-            document.getElementById('followersCount').innerText = formatNumber(data.followers);
-            document.getElementById('likesCount').innerText = formatNumber(data.likes);
-            document.getElementById('viewsCount').innerText = formatNumber(data.views);
-            document.getElementById('videosCount').innerText = formatNumber(data.videos);
+                if (!res.ok || data.error) {
+                    showError(data.error || "تعذر جلب بيانات الحساب");
+                    return;
+                }
 
-            document.getElementById('resultCard').style.display = 'block';
+                document.getElementById("avatarImg").src = data.avatar || "";
+                document.getElementById("displayName").textContent = data.name || username;
+                document.getElementById("handleText").textContent = data.handle || `@${username}`;
+                document.getElementById("bioText").textContent = data.bio || "";
+                document.getElementById("followersCount").textContent = formatNumber(data.followers);
+                document.getElementById("likesCount").textContent = formatNumber(data.likes);
+                document.getElementById("videosCount").textContent = formatNumber(data.videos);
+                document.getElementById("viewsCount").textContent = formatNumber(data.sampledViews);
+
+                document.getElementById("viewsNote").textContent = data.isExactTotalViews
+                    ? `مجموع مشاهدات جميع المقاطع (${data.sampledVideosCount}).`
+                    : `مجموع مشاهدات عينة من أحدث ${data.sampledVideosCount} مقاطع (تيك توك لا يوفّر إجمالي المشاهدات الكلي في صفحة البروفايل).`;
+
+                resultCard.style.display = "block";
+            } catch {
+                loader.style.display = "none";
+                showError("فشل الاتصال بـ Supabase Edge Function");
+            }
         }
     </script>
 </body>
