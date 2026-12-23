@@ -147,6 +147,29 @@ function setCount(id, value) {
   el.textContent = next;
 }
 
+// يجيب البلد من جهاز المستخدم إذا الدالة ما رجعته
+async function findCountry(user) {
+  $("country").textContent = "جاري البحث...";
+  let reason = "";
+  try {
+    const res = await fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(user)}&count=12`);
+    const json = await res.json();
+    const count = {};
+    (json.data?.videos || []).forEach(v => { if (v.region) count[v.region] = (count[v.region] || 0) + 1; });
+    const code = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    if (code) {
+      if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
+      lastCountry = new Intl.DisplayNames(["ar"], { type: "region" }).of(code);
+      $("country").textContent = lastCountry;
+      return;
+    }
+    reason = json.code !== 0 ? (json.msg || "الخدمة رفضت الطلب") : "ما فيه فيديوهات فيها بلد";
+  } catch {
+    reason = "تعذر الاتصال بخدمة البلد";
+  }
+  if (!lastCountry) $("country").textContent = `ما وصل البلد: ${reason}`;
+}
+
 function showStats(data) {
   setCount("followers", data.followers);
   setCount("likes", data.likes);
@@ -156,8 +179,7 @@ function showStats(data) {
   $("userDate").textContent = data.usernameChangedAt && data.usernameChangedAt !== NA ? data.usernameChangedAt : "—";
   $("created").textContent = data.createdAt || "—";
   if (data.region && data.region !== NA) lastCountry = data.region;
-  $("country").textContent = lastCountry;
-  $("countryBox").style.display = lastCountry ? "block" : "none";
+  if (lastCountry) $("country").textContent = lastCountry;
   $("updatedAtText").textContent = data.updatedAt ? `آخر تحديث: ${data.updatedAt}` : "";
 }
 
@@ -296,6 +318,7 @@ async function fetchProfile() {
     $("verifiedBadge").style.display = data.verified ? "inline" : "none";
 
     showStats(data);
+    if (!lastCountry) findCountry(username);
 
     const stories = Array.isArray(data.storiesList) ? data.storiesList : [];
     fillSection("stories", stories, `الستوريات (${stories.length})`, "ستوري");
