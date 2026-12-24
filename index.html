@@ -80,6 +80,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
+  <div class="search-card">
+    <button onclick="toggleDownload()" style="width:100%;padding:13px">⬇ تحميل مقطع</button>
+    <div id="dlBox" style="display:none;margin-top:12px">
+      <input type="url" id="videoLink" placeholder="https://www.tiktok.com/..." style="padding:14px;margin-bottom:8px">
+      <button id="dlBtn" onclick="getVideo()" style="width:100%;padding:12px">تحميل</button>
+      <div id="dlResult" style="text-align:center;font-size:13px;margin-top:10px"></div>
+    </div>
+  </div>
+
   <div class="loader" id="loader"><div class="spinner"></div><p>جاري جلب البيانات...</p></div>
 
   <div class="result-card" id="resultCard">
@@ -117,17 +126,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
       <div class="media-grid" id="storiesGrid"></div>
     </div>
 
-    <button id="videosBtn" onclick="toggleVideos()" style="width:100%;padding:12px;margin-top:16px">🎬 الفيديوهات</button>
-
-    <div class="section-block" id="videosSection">
-      <div class="section-header">
-        <div class="section-title" id="videosTitle">الفيديوهات</div>
-        <button class="download-all-btn" id="downloadAllBtn" onclick="downloadAllVideos()">⬇ تحميل الكل</button>
       </div>
-      <div class="download-status" id="downloadStatus"></div>
-      <div class="media-grid" id="videosGrid"></div>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -136,7 +135,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 const NA = "غير متوفر";
 const $ = (id) => document.getElementById(id);
 
-let currentVideos = [];
 let currentHandle = "tiktok";
 
 let liveUser = "";
@@ -179,7 +177,13 @@ async function loadExtra(user) {
     const errors = (data.errors || []).join(" ");
     if (errors) console.log(errors);
     if (errors.includes("NOT_FOUND")) message = "غير متوفر لهذا الحساب";
-  } catch {}
+    else if (/\b401\b/.test(errors)) message = "توكن Apify غير صحيح (401)";
+    else if (/\b(402|429)\b|limit/i.test(errors)) message = "الظاهر خلص حد Apify المجاني";
+    else if (errors) message = `خطأ: ${errors.slice(0, 120)}`;
+    else if (!res.ok) message = `دالة tiktok-extra ردت بخطأ ${res.status}`;
+  } catch {
+    message = "ما قدرنا نوصل لدالة tiktok-extra";
+  }
   if (data.region) regionCache.set(key, data.region);
   if (!current()) return;
   if (data.region) lastCountry = data.region;
@@ -310,25 +314,43 @@ function openOnTikTok() {
   if (handle) window.open(`https://www.tiktok.com/@${encodeURIComponent(handle)}`, "_blank", "noopener");
 }
 
-// يفتح ويقفل قسم الفيديوهات
-function toggleVideos() {
-  const section = $("videosSection");
-  const open = section.style.display !== "block";
-  section.style.display = open ? "block" : "none";
-  if (open && !currentVideos.length) showEmbed();
-  if (!open) section.querySelectorAll("video").forEach(v => v.pause());
+function toggleDownload() {
+  $("dlBox").style.display = $("dlBox").style.display === "none" ? "block" : "none";
 }
 
-// إذا الدالة ما رجعت مقاطع، نعرض عارض تيك توك الرسمي
-function showEmbed() {
-  const grid = $("videosGrid");
-  if (grid.querySelector(".tiktok-embed, iframe")) return;
-  const handle = currentHandle.replace(/[^\w.]/g, "");
-  grid.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${handle}" data-unique-id="${handle}" data-embed-type="creator" style="grid-column:1/-1;max-width:100%;margin:0"><section></section></blockquote>`;
-  const script = document.createElement("script");
-  script.src = "https://www.tiktok.com/embed.js";
-  script.async = true;
-  grid.appendChild(script);
+// يجيب المقطع بدون علامة من خدمة tikwm
+async function getVideo() {
+  const link = $("videoLink").value.trim();
+  const out = $("dlResult");
+  if (!/^https?:\/\/([\w-]+\.)?tiktok\.com\//.test(link)) {
+    out.textContent = "الصق رابط مقطع من تيك توك";
+    return;
+  }
+  $("dlBtn").disabled = true;
+  out.textContent = "جاري التجهيز...";
+  try {
+    const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(link)}`);
+    const json = await res.json();
+    if (json.code !== 0 || !json.data?.play) throw new Error(json.msg || "no video");
+    const src = new URL(json.data.play, "https://www.tikwm.com").href;
+    out.innerHTML = "";
+    const video = document.createElement("video");
+    video.src = src;
+    video.controls = true;
+    video.playsInline = true;
+    video.style.cssText = "width:100%;max-height:420px;border-radius:12px";
+    const a = document.createElement("a");
+    a.href = src;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "⬇ حفظ المقطع";
+    a.style.cssText = "display:block;margin-top:8px;color:var(--mint);font-weight:700";
+    out.append(video, a);
+  } catch (e) {
+    console.log("download:", e);
+    out.textContent = "ما قدرنا نجيب المقطع، خدمة التحميل ما ردت";
+  }
+  $("dlBtn").disabled = false;
 }
 
 function showStats(data) {
@@ -383,32 +405,6 @@ $("usernameInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !$("searchBtn").disabled) fetchProfile();
 });
 
-async function downloadAllVideos() {
-  const list = currentVideos.filter(v => v.playUrl);
-  const btn = $("downloadAllBtn");
-  const status = $("downloadStatus");
-  status.style.display = "block";
-  if (!list.length) {
-    status.textContent = "لا توجد روابط تحميل مباشرة متاحة لهذه الفيديوهات.";
-    return;
-  }
-  btn.disabled = true;
-  for (let i = 0; i < list.length; i++) {
-    status.textContent = `جاري بدء تحميل ${i + 1} من ${list.length}...`;
-    const a = document.createElement("a");
-    a.href = list[i].playUrl;
-    a.download = `${currentHandle}_${list[i].id || i + 1}.mp4`;
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    await new Promise(r => setTimeout(r, 900));
-  }
-  status.textContent = `تم إرسال ${list.length} فيديو للتنزيل (في Safari قد تحتاج لتأكيد التنزيل لكل ملف).`;
-  btn.disabled = false;
-}
-
 function mediaCard(item, imageAlt) {
   const card = document.createElement("div");
   card.className = "media-card";
@@ -453,7 +449,6 @@ function fillSection(name, items, title, imageAlt) {
 async function fetchProfile() {
   const username = $("usernameInput").value.trim().replace(/^@/, "");
   $("errorMsg").style.display = "none";
-  $("downloadStatus").style.display = "none";
   if (!username) return showError("الرجاء إدخال اسم المستخدم");
 
   clearTimeout(timer);
@@ -468,7 +463,6 @@ async function fetchProfile() {
     const data = await callApi(username);
 
     currentHandle = (data.handle || username).replace(/^@/, "");
-    currentVideos = Array.isArray(data.videosList) ? data.videosList : [];
 
     $("avatarImg").src = data.avatar || "";
     $("avatarImg").style.display = data.avatar ? "block" : "none";
@@ -486,13 +480,6 @@ async function fetchProfile() {
 
     const stories = Array.isArray(data.storiesList) ? data.storiesList : [];
     fillSection("stories", stories, `الستوريات (${stories.length})`, "ستوري");
-    const suffix = data.allVideosLoaded ? "كاملة" : "المتاحة";
-    fillSection("videos", currentVideos, `الفيديوهات (${currentVideos.length} ${suffix})`, "فيديو");
-    $("videosSection").style.display = "none";
-    $("videosBtn").textContent = currentVideos.length ? `🎬 الفيديوهات (${currentVideos.length})` : "🎬 الفيديوهات";
-    $("videosTitle").textContent = currentVideos.length ? $("videosTitle").textContent : "آخر الفيديوهات";
-    $("downloadAllBtn").style.display = currentVideos.length ? "" : "none";
-
     $("resultCard").style.display = "block";
     liveUser = username;
     scheduleLive();
