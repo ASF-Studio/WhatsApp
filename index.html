@@ -102,6 +102,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
       <div><b id="created"></b><small>إنشاء الحساب</small></div>
     </div>
     <div class="stat-box" id="countryBox"><div class="stat-value" id="country"></div><div class="stat-label">البلد (تقريبي)</div></div>
+    <div class="stat-box" id="historyBox" style="margin-bottom:10px;display:none"></div>
     <div class="stats-grid">
       <div class="stat-box"><div class="stat-value" id="following"></div><div class="stat-label">يتابع</div></div>
       <div class="stat-box"><div class="stat-value" id="videoCount"></div><div class="stat-label">عدد المقاطع</div></div>
@@ -168,6 +169,41 @@ async function findCountry(user) {
     reason = "تعذر الاتصال بخدمة البلد";
   }
   if (!lastCountry) $("country").textContent = `ما وصل البلد: ${reason}`;
+}
+
+// يجيب البلد وسجل الأسماء من دالة tiktok-extra
+async function loadExtra(user) {
+  const box = $("historyBox");
+  box.style.display = "none";
+  if (!lastCountry) $("country").textContent = "جاري البحث...";
+  let data = {};
+  try {
+    const res = await fetch(SUPABASE_FUNCTION_URL.replace("tiktok-stats", "tiktok-extra"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify({ username: user })
+    });
+    data = await res.json();
+  } catch {}
+  if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
+
+  if (data.history?.length) {
+    box.textContent = "الأسماء السابقة";
+    data.history.forEach(h => {
+      const line = document.createElement("div");
+      line.className = "stat-label";
+      line.textContent = `${h.nickname} (@${h.username}) · ${new Date(h.seen_at).toLocaleDateString("ar-SA")}`;
+      box.appendChild(line);
+    });
+    box.style.display = "block";
+  }
+
+  if (data.region) {
+    lastCountry = data.region;
+    $("country").textContent = lastCountry;
+  } else if (!lastCountry) {
+    findCountry(user);
+  }
 }
 
 function showStats(data) {
@@ -318,7 +354,7 @@ async function fetchProfile() {
     $("verifiedBadge").style.display = data.verified ? "inline" : "none";
 
     showStats(data);
-    if (!lastCountry) findCountry(username);
+    loadExtra(username);
 
     const stories = Array.isArray(data.storiesList) ? data.storiesList : [];
     fillSection("stories", stories, `الستوريات (${stories.length})`, "ستوري");
