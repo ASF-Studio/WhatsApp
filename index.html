@@ -178,7 +178,7 @@ async function loadExtra(user) {
     if (errors) console.log(errors);
     if (errors.includes("NOT_FOUND")) message = "غير متوفر لهذا الحساب";
     else if (/\b401\b/.test(errors)) message = "توكن Apify غير صحيح (401)";
-    else if (/\b(402|429)\b|limit/i.test(errors)) message = "الظاهر خلص حد Apify المجاني";
+    else if (/\b(402|429)\b|limit/i.test(errors)) message = `Apify رفض الطلب: ${errors.slice(0, 200)}`;
     else if (errors) message = `خطأ: ${errors.slice(0, 120)}`;
     else if (!res.ok) message = `دالة tiktok-extra ردت بخطأ ${res.status}`;
   } catch {
