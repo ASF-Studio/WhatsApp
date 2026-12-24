@@ -103,7 +103,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
     <div class="stat-box" id="countryBox"><div class="stat-value" id="country"></div><div class="stat-label">البلد (تقريبي)</div></div>
     <div class="stat-box" style="margin-bottom:10px"><div class="stat-value" id="gender"></div><div class="stat-label">الجنس (تخمين من الاسم)</div></div>
+    <div class="stat-box" id="avatarBox" style="margin-bottom:10px;display:none"></div>
     <div class="stat-box" id="historyBox" style="margin-bottom:10px;display:none"></div>
+    <button id="copyBtn" onclick="copyInfo()" style="width:100%;padding:12px;margin-bottom:10px">📋 نسخ المعلومات</button>
+    <button onclick="openOnTikTok()" style="width:100%;padding:12px;margin-bottom:10px">👁 مشاهدة الصفحة على تيك توك</button>
     <div class="stats-grid">
       <div class="stat-box"><div class="stat-value" id="following"></div><div class="stat-label">يتابع</div></div>
       <div class="stat-box"><div class="stat-value" id="videoCount"></div><div class="stat-label">عدد المقاطع</div></div>
@@ -113,6 +116,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
       <div class="section-header"><div class="section-title" id="storiesTitle">الستوريات</div></div>
       <div class="media-grid" id="storiesGrid"></div>
     </div>
+
+    <button id="videosBtn" onclick="toggleVideos()" style="width:100%;padding:12px;margin-top:16px">🎬 الفيديوهات</button>
 
     <div class="section-block" id="videosSection">
       <div class="section-header">
@@ -149,36 +154,21 @@ function setCount(id, value) {
   el.textContent = next;
 }
 
-// يجيب البلد من جهاز المستخدم إذا الدالة ما رجعته
-async function findCountry(user) {
-  $("country").textContent = "جاري البحث...";
-  let reason = "";
-  try {
-    const res = await fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(user)}&count=12`);
-    const json = await res.json();
-    const count = {};
-    (json.data?.videos || []).forEach(v => { if (v.region) count[v.region] = (count[v.region] || 0) + 1; });
-    const code = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
-    if (code) {
-      if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
-      lastCountry = new Intl.DisplayNames(["ar"], { type: "region" }).of(code);
-      $("country").textContent = lastCountry;
-      return;
-    }
-    reason = json.code !== 0 ? (json.msg || "الخدمة رفضت الطلب") : "ما فيه فيديوهات فيها بلد";
-  } catch {
-    reason = "تعذر الاتصال بخدمة البلد";
-  }
-  if (!lastCountry) $("country").textContent = `ما وصل البلد: ${reason}`;
-}
+// يحفظ البلد اللي وصل عشان ما يطلبه مرتين (لين تعيد تحميل الصفحة)
+const regionCache = new Map();
 
-// يجيب البلد وسجل الأسماء من دالة tiktok-extra
 async function loadExtra(user) {
-  const box = $("historyBox");
-  box.style.display = "none";
+  const current = () => user === $("usernameInput").value.trim().replace(/^@/, "");
+  const key = user.toLowerCase();
+  $("historyBox").style.display = "none";
+  if (regionCache.has(key)) {
+    lastCountry = regionCache.get(key);
+    $("country").textContent = lastCountry;
+    return;
+  }
   if (!lastCountry) $("country").textContent = "جاري البحث...";
   let data = {};
-  let reason = "";
+  let message = "تعذر جلب البلد، حاول بعدين";
   try {
     const res = await fetch(SUPABASE_FUNCTION_URL.replace("tiktok-stats", "tiktok-extra"), {
       method: "POST",
@@ -186,33 +176,14 @@ async function loadExtra(user) {
       body: JSON.stringify({ username: user })
     });
     data = await res.json();
-    if (!res.ok) reason = `الدالة ردت بخطأ ${res.status}`;
-    else if (!data.region) reason = (data.errors || []).join(" | ") || "الدالة ما لقت بلد";
-  } catch {
-    reason = "ما قدرنا نوصل لدالة tiktok-extra";
-  }
-  if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
-
-  if (data.history?.length) {
-    box.textContent = "الأسماء السابقة";
-    data.history.forEach(h => {
-      const line = document.createElement("div");
-      line.className = "stat-label";
-      line.textContent = `${h.nickname} (@${h.username}) · ${new Date(h.seen_at).toLocaleDateString("ar-SA")}`;
-      box.appendChild(line);
-    });
-    box.style.display = "block";
-  }
-
-  if (data.region) {
-    lastCountry = data.region;
-    $("country").textContent = lastCountry;
-  } else if (!lastCountry) {
-    await findCountry(user);
-    if (!lastCountry && user === $("usernameInput").value.trim().replace(/^@/, "")) {
-      $("country").textContent = `ما وصل البلد: ${reason}`;
-    }
-  }
+    const errors = (data.errors || []).join(" ");
+    if (errors) console.log(errors);
+    if (errors.includes("NOT_FOUND")) message = "غير متوفر لهذا الحساب";
+  } catch {}
+  if (data.region) regionCache.set(key, data.region);
+  if (!current()) return;
+  if (data.region) lastCountry = data.region;
+  $("country").textContent = lastCountry || message;
 }
 
 // تخمين من الاسم الأول فقط، مو معلومة من تيك توك
@@ -228,6 +199,123 @@ async function guessGender(name, user) {
     } catch {}
   }
   if (user === $("usernameInput").value.trim().replace(/^@/, "")) $("gender").textContent = result;
+}
+
+// يحفظ أسماء الحساب في متصفحك ويعرض اللي تغير منها
+function nameHistory(name, user) {
+  const box = $("historyBox");
+  box.style.display = "none";
+  if (!name) return;
+  const key = "names_" + user.toLowerCase();
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(key)) || [];
+    if (!list.length || list[list.length - 1].name !== name) {
+      list.push({ name, seen: new Date().toLocaleDateString("ar-SA") });
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+  } catch {}
+  const old = list.slice(0, -1).reverse();
+  if (!old.length) return;
+  box.textContent = "الأسماء السابقة";
+  old.forEach(h => {
+    const line = document.createElement("div");
+    line.className = "stat-label";
+    line.textContent = `${h.name} · شفناه ${h.seen}`;
+    box.appendChild(line);
+  });
+  box.style.display = "block";
+}
+
+// يحفظ نسخة من صورة الحساب في متصفحك ويعرض القديمة إذا تغيرت
+async function avatarHistory(url, user) {
+  const box = $("avatarBox");
+  box.style.display = "none";
+  if (!url) return;
+  const key = "avatars_" + user.toLowerCase();
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+  // رابط الصورة يتغير كل مرة، فنقارن باسم الملف بس
+  const id = url.split("?")[0].split("/").pop().split("~")[0];
+  if (!list.length || list[list.length - 1].id !== id) {
+    try {
+      const res = await fetch(`https://images.weserv.nl/?url=${encodeURIComponent(url)}&w=160&h=160&output=jpg`);
+      if (!res.ok) throw new Error(res.status);
+      const blob = await res.blob();
+      const img = await new Promise((ok, fail) => {
+        const r = new FileReader();
+        r.onload = () => ok(r.result);
+        r.onerror = fail;
+        r.readAsDataURL(blob);
+      });
+      list.push({ id, img, seen: new Date().toLocaleDateString("ar-SA") });
+      list = list.slice(-10);
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) {
+      console.log("avatar:", e);
+      return;
+    }
+  }
+  if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
+  const old = list.slice(0, -1).reverse();
+  if (!old.length) return;
+  box.textContent = "الصور السابقة";
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px";
+  old.forEach(h => {
+    const item = document.createElement("div");
+    const pic = document.createElement("img");
+    pic.src = h.img;
+    pic.alt = "صورة سابقة";
+    pic.style.cssText = "width:72px;height:72px;border-radius:50%;display:block;margin:0 auto";
+    const date = document.createElement("div");
+    date.className = "stat-label";
+    date.textContent = h.seen;
+    item.append(pic, date);
+    row.appendChild(item);
+  });
+  box.appendChild(row);
+  box.style.display = "block";
+}
+
+async function copyInfo() {
+  const val = (id) => $(id).textContent.trim() || "—";
+  const text = [
+    `الاسم: ${val("displayName")}`,
+    `اليوزر: ${val("handleText")}`,
+    `البلد: ${val("country")}`,
+    `تغيير الاسم: ${val("nameDate")}`,
+    `تغيير اليوزر: ${val("userDate")}`,
+    `إنشاء الحساب: ${val("created")}`
+  ].join("\n");
+  let ok = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // طريقة احتياطية للمتصفحات اللي تمنع الحافظة
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    ok = document.execCommand("copy");
+    area.remove();
+  }
+  $("copyBtn").textContent = ok ? "✔ تم النسخ" : "تعذر النسخ";
+  setTimeout(() => $("copyBtn").textContent = "📋 نسخ المعلومات", 1500);
+}
+
+// يفتح صفحة الحساب في تيك توك
+function openOnTikTok() {
+  const handle = $("handleText").textContent.trim().replace(/^@/, "");
+  if (handle) window.open(`https://www.tiktok.com/@${encodeURIComponent(handle)}`, "_blank", "noopener");
+}
+
+// يفتح ويقفل قسم الفيديوهات
+function toggleVideos() {
+  const section = $("videosSection");
+  const open = section.style.display !== "block";
+  section.style.display = open ? "block" : "none";
+  if (!open) section.querySelectorAll("video").forEach(v => v.pause());
 }
 
 function showStats(data) {
@@ -380,11 +468,16 @@ async function fetchProfile() {
     showStats(data);
     loadExtra(username);
     guessGender(data.name || "", username);
+    nameHistory(data.name || "", username);
+    avatarHistory(data.avatar || "", username);
 
     const stories = Array.isArray(data.storiesList) ? data.storiesList : [];
     fillSection("stories", stories, `الستوريات (${stories.length})`, "ستوري");
     const suffix = data.allVideosLoaded ? "كاملة" : "المتاحة";
     fillSection("videos", currentVideos, `الفيديوهات (${currentVideos.length} ${suffix})`, "فيديو");
+    $("videosSection").style.display = "none";
+    $("videosBtn").disabled = !currentVideos.length;
+    $("videosBtn").textContent = currentVideos.length ? `🎬 الفيديوهات (${currentVideos.length})` : "ما وصلت فيديوهات";
 
     $("resultCard").style.display = "block";
     liveUser = username;
