@@ -102,6 +102,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
       <div><b id="created"></b><small>إنشاء الحساب</small></div>
     </div>
     <div class="stat-box" id="countryBox"><div class="stat-value" id="country"></div><div class="stat-label">البلد (تقريبي)</div></div>
+    <div class="stat-box" style="margin-bottom:10px"><div class="stat-value" id="gender"></div><div class="stat-label">الجنس (تخمين من الاسم)</div></div>
     <div class="stat-box" id="historyBox" style="margin-bottom:10px;display:none"></div>
     <div class="stats-grid">
       <div class="stat-box"><div class="stat-value" id="following"></div><div class="stat-label">يتابع</div></div>
@@ -177,6 +178,7 @@ async function loadExtra(user) {
   box.style.display = "none";
   if (!lastCountry) $("country").textContent = "جاري البحث...";
   let data = {};
+  let reason = "";
   try {
     const res = await fetch(SUPABASE_FUNCTION_URL.replace("tiktok-stats", "tiktok-extra"), {
       method: "POST",
@@ -184,7 +186,11 @@ async function loadExtra(user) {
       body: JSON.stringify({ username: user })
     });
     data = await res.json();
-  } catch {}
+    if (!res.ok) reason = `الدالة ردت بخطأ ${res.status}`;
+    else if (!data.region) reason = (data.errors || []).join(" | ") || "الدالة ما لقت بلد";
+  } catch {
+    reason = "ما قدرنا نوصل لدالة tiktok-extra";
+  }
   if (user !== $("usernameInput").value.trim().replace(/^@/, "")) return;
 
   if (data.history?.length) {
@@ -202,8 +208,26 @@ async function loadExtra(user) {
     lastCountry = data.region;
     $("country").textContent = lastCountry;
   } else if (!lastCountry) {
-    findCountry(user);
+    await findCountry(user);
+    if (!lastCountry && user === $("usernameInput").value.trim().replace(/^@/, "")) {
+      $("country").textContent = `ما وصل البلد: ${reason}`;
+    }
   }
+}
+
+// تخمين من الاسم الأول فقط، مو معلومة من تيك توك
+async function guessGender(name, user) {
+  $("gender").textContent = "...";
+  let result = "غير معروف";
+  const first = (name.match(/\p{L}+/u) || [])[0];
+  if (first) {
+    try {
+      const res = await fetch(`https://api.genderize.io?name=${encodeURIComponent(first)}`);
+      const json = await res.json();
+      if (json.gender && json.probability >= 0.8) result = json.gender === "male" ? "ذكر" : "أنثى";
+    } catch {}
+  }
+  if (user === $("usernameInput").value.trim().replace(/^@/, "")) $("gender").textContent = result;
 }
 
 function showStats(data) {
@@ -355,6 +379,7 @@ async function fetchProfile() {
 
     showStats(data);
     loadExtra(username);
+    guessGender(data.name || "", username);
 
     const stories = Array.isArray(data.storiesList) ? data.storiesList : [];
     fillSection("stories", stories, `الستوريات (${stories.length})`, "ستوري");
