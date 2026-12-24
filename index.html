@@ -315,7 +315,20 @@ function toggleVideos() {
   const section = $("videosSection");
   const open = section.style.display !== "block";
   section.style.display = open ? "block" : "none";
+  if (open && !currentVideos.length) showEmbed();
   if (!open) section.querySelectorAll("video").forEach(v => v.pause());
+}
+
+// إذا الدالة ما رجعت مقاطع، نعرض عارض تيك توك الرسمي
+function showEmbed() {
+  const grid = $("videosGrid");
+  if (grid.querySelector(".tiktok-embed, iframe")) return;
+  const handle = currentHandle.replace(/[^\w.]/g, "");
+  grid.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${handle}" data-unique-id="${handle}" data-embed-type="creator" style="grid-column:1/-1;max-width:100%;margin:0"><section></section></blockquote>`;
+  const script = document.createElement("script");
+  script.src = "https://www.tiktok.com/embed.js";
+  script.async = true;
+  grid.appendChild(script);
 }
 
 function showStats(data) {
@@ -476,8 +489,9 @@ async function fetchProfile() {
     const suffix = data.allVideosLoaded ? "كاملة" : "المتاحة";
     fillSection("videos", currentVideos, `الفيديوهات (${currentVideos.length} ${suffix})`, "فيديو");
     $("videosSection").style.display = "none";
-    $("videosBtn").disabled = !currentVideos.length;
-    $("videosBtn").textContent = currentVideos.length ? `🎬 الفيديوهات (${currentVideos.length})` : "ما وصلت فيديوهات";
+    $("videosBtn").textContent = currentVideos.length ? `🎬 الفيديوهات (${currentVideos.length})` : "🎬 الفيديوهات";
+    $("videosTitle").textContent = currentVideos.length ? $("videosTitle").textContent : "آخر الفيديوهات";
+    $("downloadAllBtn").style.display = currentVideos.length ? "" : "none";
 
     $("resultCard").style.display = "block";
     liveUser = username;
