@@ -352,11 +352,32 @@ async function getVideo() {
     a.textContent = "⬇ حفظ المقطع";
     a.style.cssText = "display:block;margin-top:8px;color:var(--mint);font-weight:700";
     out.append(video, a);
+    prepareSave(src, a);
   } catch (e) {
     console.log("download:", e);
     out.textContent = "ما قدرنا نجيب المقطع، خدمة التحميل ما ردت";
   }
   $("dlBtn").disabled = false;
+}
+
+// يجهز ملف المقطع، وبعدها الزر يفتح قائمة المشاركة وفيها "حفظ الفيديو"
+async function prepareSave(src, link) {
+  if (!navigator.canShare) return;
+  link.textContent = "جاري تجهيز الحفظ...";
+  try {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(res.status);
+    const file = new File([await res.blob()], "tiktok.mp4", { type: "video/mp4" });
+    if (!navigator.canShare({ files: [file] })) throw new Error("share");
+    link.textContent = "⬇ حفظ في الصور";
+    link.onclick = (e) => {
+      e.preventDefault();
+      navigator.share({ files: [file] }).catch(() => {});
+    };
+  } catch (e) {
+    console.log("save:", e);
+    link.textContent = "⬇ فتح المقطع للحفظ";
+  }
 }
 
 function showStats(data) {
