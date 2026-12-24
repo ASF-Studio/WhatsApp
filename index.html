@@ -153,7 +153,9 @@ function setCount(id, value) {
 }
 
 // يحفظ البلد اللي وصل عشان ما يطلبه مرتين (لين تعيد تحميل الصفحة)
-const regionCache = new Map();
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("regions")) || []; } catch {}
+const regionCache = new Map(saved);
 
 async function loadExtra(user) {
   const current = () => user === $("usernameInput").value.trim().replace(/^@/, "");
@@ -176,7 +178,8 @@ async function loadExtra(user) {
     data = await res.json();
     const errors = (data.errors || []).join(" ");
     if (errors) console.log(errors);
-    if (errors.includes("NOT_FOUND")) message = "غير متوفر لهذا الحساب";
+    if (errors.includes("LIMIT_REACHED")) message = "خلص حد البحث المجاني، جرب بكرة";
+    else if (errors.includes("NOT_FOUND")) message = "غير متوفر لهذا الحساب";
     else if (/\b401\b/.test(errors)) message = "توكن Apify غير صحيح (401)";
     else if (/\b(402|429)\b|limit/i.test(errors)) message = `Apify رفض الطلب: ${errors.slice(0, 200)}`;
     else if (errors) message = `خطأ: ${errors.slice(0, 120)}`;
@@ -184,7 +187,10 @@ async function loadExtra(user) {
   } catch {
     message = "ما قدرنا نوصل لدالة tiktok-extra";
   }
-  if (data.region) regionCache.set(key, data.region);
+  if (data.region) {
+    regionCache.set(key, data.region);
+    try { localStorage.setItem("regions", JSON.stringify([...regionCache])); } catch {}
+  }
   if (!current()) return;
   if (data.region) lastCountry = data.region;
   $("country").textContent = lastCountry || message;
